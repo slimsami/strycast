@@ -1,7 +1,7 @@
 # Gufo: The ***Open Source*** AMD Ryzen AI engine
 
 <p align="center">
-  <img src="assets/gufo-logo.jpg" alt="Gufo logo" width="180">
+  <img src="assets/strycast-logo.png" alt="Strycast logo" width="180">
 </p>
 
 <p align="center">
