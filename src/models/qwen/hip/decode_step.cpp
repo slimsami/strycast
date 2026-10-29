@@ -23,7 +23,7 @@ namespace gufo::hip {
 void ExecuteMoeDecodeStep(hipStream_t stream, const QwenMoeScratch& moe,
                           const models::QwenLayerWeights& layer,
                           const core::ModelConfig& config, const float* x,
-                          float* out) {
+                          float* out, bool combine) {
   const auto view = models::qwen::MakeMoeView(layer, config);
   const std::size_t hidden = config.hidden_size;
   const std::uint32_t n_experts = config.expert_count;
@@ -31,12 +31,23 @@ void ExecuteMoeDecodeStep(hipStream_t stream, const QwenMoeScratch& moe,
   const std::size_t expert_ff = config.expert_ff_length;
   const std::size_t shared_ff = config.expert_shared_ff_length;
 
-  LaunchGEMV(view.router.data, view.router.type, x, moe.router_logits.data(),
-             n_experts, hidden, stream);
-  LaunchGEMV(view.shexp_gate_inp.data, view.shexp_gate_inp.type, x,
-             moe.shexp_gate.data(), 1, hidden, stream);
-  LaunchMoeRouterTopK(moe.router_logits.data(), n_experts, moe.ids.data(),
-                      moe.weights.data(), 1, n_experts, n_used, stream);
+  if (!moe.router_done.empty() &&
+      IsMoeRouterGateTopKSupported(view.router.type, view.shexp_gate_inp.type,
+                                   n_experts, hidden, n_used)) {
+    // Router, shared-expert gate and top-k in one launch, same arithmetic.
+    LaunchMoeRouterGateTopK(view.router.data, view.router.type,
+                            view.shexp_gate_inp.data, view.shexp_gate_inp.type,
+                            x, moe.router_logits.data(), moe.shexp_gate.data(),
+                            moe.ids.data(), moe.weights.data(), n_experts,
+                            hidden, n_used, moe.router_done.data(), stream);
+  } else {
+    LaunchGEMV(view.router.data, view.router.type, x, moe.router_logits.data(),
+               n_experts, hidden, stream);
+    LaunchGEMV(view.shexp_gate_inp.data, view.shexp_gate_inp.type, x,
+               moe.shexp_gate.data(), 1, hidden, stream);
+    LaunchMoeRouterTopK(moe.router_logits.data(), n_experts, moe.ids.data(),
+                        moe.weights.data(), 1, n_experts, n_used, stream);
+  }
 
   // Shared expert: plain dense SwiGLU FFN of width shared_ff.
   LaunchFusedSwiGLUGEMV(view.shexp_gate.data, view.shexp_gate.type,
@@ -80,8 +91,11 @@ void ExecuteMoeDecodeStep(hipStream_t stream, const QwenMoeScratch& moe,
                       moe.gate_e.data(), moe.ids.data(), moe.down_e.data(),
                       hidden, expert_ff, n_used, 1, stream);
   }
-  LaunchMoeEpilogue(moe.down_e.data(), moe.weights.data(), moe.shexp_out.data(),
-                    moe.shexp_gate.data(), out, 1, n_used, hidden, stream);
+  if (combine) {
+    LaunchMoeEpilogue(moe.down_e.data(), moe.weights.data(),
+                      moe.shexp_out.data(), moe.shexp_gate.data(), out, 1,
+                      n_used, hidden, stream);
+  }
 }
 
 void EmitDecodeRouteTelemetry(const models::QwenModelWeights& weights,
@@ -146,8 +160,13 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
     image_input->Inject(decode_scratch.hidden.data(), pos, 1, hidden_size, 1,
                         arena.stream);
 
-  // 2. Layer stack. A steered write folds the norm that reads it into its
-  // residual add: the next layer's input norm (or the output norm) is then
+  // Each residual add joins the RMSNorm that reads its sum, so the hidden row
+  // crosses one kernel instead of two; the arithmetic is unchanged.
+  const bool fuse_residual_norm =
+      IsFusedResidualRMSNormQuantizeQ8_1Supported(hidden_size);
+
+  // 2. Layer stack. A residual add folds the norm that reads it when fused
+  // or steered: the next layer's input norm (or the output norm) is then
   // already in `normed`.
   bool normed_ready = false;
   for (std::uint32_t l = 0; l < config.num_layers; ++l) {
@@ -161,6 +180,7 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
       // Pre-RMSNorm, routed through the norm module (HIP backend). Same
       // kernel, same args, same arena slices (d_hidden in, d_normed out);
       // behavior identical to the former inline `LaunchRMSNorm` call.
+      // Later layers get it from the previous layer's fused residual add.
       const auto norm_view =
           gufo::models::qwen::MakeAttnNormView(layer, config);
       if (!std::exchange(normed_ready, false))
@@ -310,11 +330,18 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
                 arena.stream);
     }
 
-    if (!SteerResidualNorm(
+    if (SteerResidualNorm(
             lora, LoraSite(l, kLoraMixerOut), decode_scratch.hidden.data(),
             attention_scratch.output.data(),
             static_cast<const float*>(layer.ffn_norm.data),
             decode_scratch.normed.data(), hidden_size, 1e-6F, arena.stream)) {
+    } else if (fuse_residual_norm) {
+      LaunchFusedResidualRMSNorm(
+          decode_scratch.hidden.data(), attention_scratch.output.data(),
+          static_cast<const float*>(layer.ffn_norm.data),
+          decode_scratch.hidden.data(), decode_scratch.normed.data(),
+          hidden_size, 1e-6F, arena.stream);
+    } else {
       gufo::models::qwen::ResidualAdd(module_ctx, decode_scratch.hidden,
                                       attention_scratch.output);
 
@@ -327,11 +354,23 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
       }
     }
 
+    // Residual Add, with the next RMSNorm when fused: the next layer's
+    // attention norm, or the output norm after the last layer.
+    const bool last_layer = l + 1 == config.num_layers;
+    const void* next_norm = !last_layer ? weights.layers[l + 1].attn_norm.data
+                            : compute_logits ? weights.output_norm.data
+                                             : nullptr;
+    // The MoE combine then joins that residual add as well.
+    // An adapted plan reads the FFN output row, which the fused combine never
+    // writes.
+    const bool fuse_moe_combine = fuse_residual_norm && next_norm != nullptr &&
+                                  config.IsMoE() && lora == nullptr;
+
     // Fused SwiGLU FFN (dense) or routed MoE FFN
     if (config.IsMoE()) {
       ExecuteMoeDecodeStep(arena.stream, scratch.moe, layer, config,
-                           decode_scratch.normed.data(),
-                           ffn_scratch.out.data());
+                           decode_scratch.normed.data(), ffn_scratch.out.data(),
+                           !fuse_moe_combine);
     } else if (Adapted && HasFfnInputs(*lora, l)) {
       const auto width = config.intermediate_size;
       const auto* x = decode_scratch.normed.data();
@@ -364,21 +403,36 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
     const std::uint32_t ffn_site = LoraSite(l, kLoraFfnDown);
     const bool steered = lora != nullptr && lora->Steers(ffn_site);
     if (steered && l + 1 < config.num_layers) {
-      const auto next_norm =
+      const auto next_attn_norm =
           gufo::models::qwen::MakeAttnNormView(weights.layers[l + 1], config);
       normed_ready = SteerResidualNorm(
           lora, ffn_site, decode_scratch.hidden.data(), ffn_scratch.out.data(),
-          static_cast<const float*>(next_norm.weight.data),
-          decode_scratch.normed.data(), hidden_size, next_norm.eps,
+          static_cast<const float*>(next_attn_norm.weight.data),
+          decode_scratch.normed.data(), hidden_size, next_attn_norm.eps,
           arena.stream);
     } else if (steered && compute_logits) {
       normed_ready = SteerResidualNorm(
           lora, ffn_site, decode_scratch.hidden.data(), ffn_scratch.out.data(),
           static_cast<const float*>(weights.output_norm.data),
           decode_scratch.normed.data(), hidden_size, 1e-6F, arena.stream);
-    } else if (!SteerResidual(lora, ffn_site, decode_scratch.hidden.data(),
-                              ffn_scratch.out.data(), 1, hidden_size,
-                              arena.stream)) {
+    } else if (SteerResidual(lora, ffn_site, decode_scratch.hidden.data(),
+                             ffn_scratch.out.data(), 1, hidden_size,
+                             arena.stream)) {
+    } else if (fuse_moe_combine) {
+      const auto& moe = scratch.moe;
+      LaunchFusedMoeResidualRMSNorm(
+          decode_scratch.hidden.data(), moe.down_e.data(), moe.weights.data(),
+          moe.shexp_out.data(), moe.shexp_gate.data(), config.expert_used_count,
+          static_cast<const float*>(next_norm), decode_scratch.hidden.data(),
+          decode_scratch.normed.data(), hidden_size, 1e-6F, arena.stream);
+      normed_ready = true;
+    } else if (fuse_residual_norm && next_norm != nullptr) {
+      LaunchFusedResidualRMSNorm(
+          decode_scratch.hidden.data(), ffn_scratch.out.data(),
+          static_cast<const float*>(next_norm), decode_scratch.hidden.data(),
+          decode_scratch.normed.data(), hidden_size, 1e-6F, arena.stream);
+      normed_ready = true;
+    } else {
       gufo::models::qwen::ResidualAdd(module_ctx, decode_scratch.hidden,
                                       ffn_scratch.out);
     }
@@ -393,7 +447,7 @@ void ExecuteDecodeStepImpl(QwenGpuArena& arena,
   }
 
   if (compute_logits) {
-    // 3. Final Output Norm
+    // 3. Final Output Norm (already applied by a fused or steered residual add)
     if (!normed_ready)
       LaunchRMSNorm(decode_scratch.hidden.data(),
                     static_cast<const float*>(weights.output_norm.data),
