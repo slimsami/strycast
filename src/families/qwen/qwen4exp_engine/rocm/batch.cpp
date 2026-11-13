@@ -974,11 +974,18 @@ bool Executor::MoeBatch(const DeviceLayer& l, const float* x, float* out,
   const Scratch base = s_;
   // The router, its selection and the routed kernels' groupings in one
   // launch (RouterBatch) when the experts take the vector route below.
-  const bool vec_experts = (l.ffn_gate_exps.type == core::GgmlType::kQ4_K ||
-                            l.ffn_gate_exps.type == core::GgmlType::kQ5_K) &&
-                           l.ffn_up_exps.type == l.ffn_gate_exps.type;
+  // IQ3_S / IQ4_XS experts take the vector route too, but not the routed
+  // (RouterBatch) kernels, which cover the K-quants only.
+  const auto gate_type = l.ffn_gate_exps.type;
+  const bool kquant_experts = (gate_type == core::GgmlType::kQ4_K ||
+                               gate_type == core::GgmlType::kQ5_K) &&
+                              l.ffn_up_exps.type == gate_type;
+  const bool vec_experts =
+      kquant_experts || ((gate_type == core::GgmlType::kIQ3_S ||
+                          gate_type == core::GgmlType::kIQ4_XS) &&
+                         l.ffn_up_exps.type == gate_type);
   const bool routed =
-      vec_experts && rows <= kRouteRows && l.router.format_state == nullptr &&
+      kquant_experts && rows <= kRouteRows && l.router.format_state == nullptr &&
       l.router.rows == c.num_experts + 1 &&
       (l.router.type == core::GgmlType::kF32 ||
        l.router.type == core::GgmlType::kF16 ||
