@@ -117,6 +117,7 @@ src/core/hip/heap_placement.hpp
 src/core/hip/hip_utils.hpp
 src/core/hip/host_allocations.hpp
 src/core/hip/managed_alloc.hpp
+src/core/hip/occupancy.hpp
 src/core/hip/rocblas_gemm.hpp
 src/core/hip/scratch_arena.hpp
 src/core/hip/session_state.hpp
