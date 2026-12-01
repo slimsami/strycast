@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import io
 import json
+import re
 import socketserver
 import sys
 import tempfile
@@ -275,9 +276,13 @@ with running() as server:
           "benchmark schema")
     check(report["artifactType"] == "interfaceBenchmark", "artifact type")
     check(report["model"]["id"] == "test-model", "served model not recorded")
-    for leaked in ("127.0.0.1", str(server.server_address[1]), "hello",
-                   '"abc"', "basePath"):
+    for leaked in ("127.0.0.1", "hello", '"abc"', "basePath"):
         check(leaked not in serialized, f"artifact leaks {leaked!r}")
+    # The port as a value of its own: its digits can also occur inside a
+    # measured duration or count.
+    port = re.compile(rf"(?<![\d.]){server.server_address[1]}(?![\d.])")
+    check(not port.search(serialized),
+          f"artifact leaks port {server.server_address[1]}")
     check(report["endpoint"] == {"tls": False, "hasBasePath": False},
           f"endpoint record: {report['endpoint']}")
     workload = report["workload"]
