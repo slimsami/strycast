@@ -39,7 +39,7 @@ Strycast also builds for Strix Point, the Ryzen AI 300 series with a Radeon
 880M or 890M (`gfx1150`). It is the same RDNA 3.5 GPU as Strix Halo with fewer
 compute units and a smaller register file, so it needs its own code objects:
 `-DCMAKE_HIP_ARCHITECTURES=gfx1150`, or `"gfx1151;gfx1150"` for one binary that
-runs on both ([build notes](docs/install.md#strix-point-gfx1150)). Release
+runs on both ([build notes](docs/strix-point.md)). Release
 bundles are still gfx1151 only.
 
 Don't run a gfx1151 build on Strix Point with
