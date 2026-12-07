@@ -50,13 +50,18 @@ on its first long prompt that way.
 
 Measured on a Radeon 890M (16 CUs, 96 GB DDR5-5600, 80 GiB GTT), greedy:
 
-| Model | Prefill 2K / 8K | Decode | Decode with DFlash2 |
+| Model | Prefill 2K / 8K | Decode | Decode with a draft |
 | --- | --- | --- | --- |
-| Qwen3.6 35B-A3B UD-Q4_K_XL | 1,196 / 1,246 tok/s | 24.4 tok/s | 40.8 tok/s |
-| Qwen3.8 27B UD-Q4_K_XL | 170 tok/s (2K) | 4.4 tok/s | 11.3 tok/s |
+| Qwen3.6 35B-A3B UD-Q4_K_XL | 1,196 / 1,246 tok/s | 24.4 tok/s | 40.8 tok/s (DFlash2) |
+| Qwen3.8 27B UD-Q4_K_XL | 170 tok/s (2K) | 4.4 tok/s | 11.3 tok/s (DFlash2) |
+| Qwen4 35B-A3B UD-Q4_K_XL | 1,049 / 1,027 tok/s | 21.0 tok/s | 28.6 tok/s (MTP) |
 
 On the 35B the gfx1150 build gives byte-identical answers to the gfx1151 code
-objects on the same GPU, at the same speed. Qwen3.8 Flash-Next does not fit in
+objects on the same GPU, at the same speed. Qwen4 35B-A3B uses the MTP block
+built into its GGUF (no DFlash2 drafter exists for it); its greedy answers with
+MTP are byte-identical to AR, and two sessions of 262,144 tokens take 34.5 GiB
+of GPU memory. The Qwen4 row is `gufo bench -p 2048,8192 -n 128 -r 2` on
+v0.40.0-strycast.2 (December 7, 2026). Qwen3.8 Flash-Next does not fit in
 96 GB.
 
 ### Maintainers
