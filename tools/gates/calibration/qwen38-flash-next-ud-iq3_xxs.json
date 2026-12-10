@@ -1,5 +1,12 @@
 {
  "gate": "G4-oracle-self-flip-calibration",
+ "oracle": {
+  "engine": "llama.cpp",
+  "build": 11804,
+  "commit": "c7fc50941",
+  "binary_sha256": "189dfa8f271d493d3da1698a9ce423ba125c147f7b822b05b5f93d1bdf7a1b9a",
+  "capture_sha256": "56754f04b9d4ea0abaa66d975442ac1dcd63a23acb874312bcae2e608a555a6f"
+ },
  "capture": "/tmp/g4-oracle-iq3.json",
  "settings": {
   "max_gap": 0.5,
