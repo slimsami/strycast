@@ -427,9 +427,12 @@ bool Executor::MtpForwardBatch(std::span<const MtpBatchItem> items,
         if (!PrepareAttention(
                 base.qg + std::size_t{offsets[i]} * kv.rows, kv.rows, nullptr,
                 l.attn_k_norm.f32(), nullptr, nullptr, session.mtp_.k_cache,
-                session.mtp_.v_cache, n, 0, heads.attn_kv, heads.attn_dim,
-                c.rotary_dim, &session.control_->mtp_position, c.rope_theta,
-                c.rms_eps, stream_, session.vision_input_.rope(), false, yarn_))
+                session.mtp_.v_cache,
+                {session.mtp_.k_q8, session.mtp_.v_q8, session.mtp_.k_scale,
+                 session.mtp_.v_scale},
+                n, 0, heads.attn_kv, heads.attn_dim, c.rotary_dim,
+                &session.control_->mtp_position, c.rope_theta, c.rms_eps,
+                stream_, session.vision_input_.rope(), false, yarn_))
           return Fail(error, "batched MTP cache projection failed");
         StoreRows(base.ik + std::size_t{offsets[i]} * c.indexer_head_dim,
                   session.mtp_.index_k, n, c.indexer_head_dim,
@@ -476,6 +479,10 @@ bool Executor::MtpForwardBatch(std::span<const MtpBatchItem> items,
       attention.rope = session.vision_input_.rope();
       attention.k_cache = session.mtp_.k_cache;
       attention.v_cache = session.mtp_.v_cache;
+      attention.k_q8 = session.mtp_.k_q8;
+      attention.v_q8 = session.mtp_.v_q8;
+      attention.k_scale = session.mtp_.k_scale;
+      attention.v_scale = session.mtp_.v_scale;
       attention.index_k = session.mtp_.index_k;
       attention.block_k = session.mtp_.block_k;
       const bool sparse = session.mtp_.position + n > c.indexer_top_k;
@@ -985,8 +992,8 @@ bool Executor::MoeBatch(const DeviceLayer& l, const float* x, float* out,
                           gate_type == core::GgmlType::kIQ4_XS) &&
                          l.ffn_up_exps.type == gate_type);
   const bool routed =
-      kquant_experts && rows <= kRouteRows && l.router.format_state == nullptr &&
-      l.router.rows == c.num_experts + 1 &&
+      kquant_experts && rows <= kRouteRows &&
+      l.router.format_state == nullptr && l.router.rows == c.num_experts + 1 &&
       (l.router.type == core::GgmlType::kF32 ||
        l.router.type == core::GgmlType::kF16 ||
        l.router.type == core::GgmlType::kBF16) &&
@@ -1475,6 +1482,9 @@ bool Executor::ForwardBatchImpl(std::span<const BatchItem> items, bool wide,
       // requiring null kept the batched launches off.
       batch_attention = (attention.rope == nullptr ||
                          session.vision_input_.layout().images.empty()) &&
+                        // The batched kernels store and read F16 rows only;
+                        // a q8_0 cache takes the per-session launches.
+                        attention.k_cache != nullptr &&
                         attention.index_k != nullptr &&
                         attention.block_k != nullptr;
     }
