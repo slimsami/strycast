@@ -1194,16 +1194,15 @@ tokenization::TokenId QwenGpuExecutor::ForwardPromptChunkImpl(
                                        arena_.d_scratch_q8_act, batch_size,
                                        hidden_size, arena_.stream);
         }
-        // opt-c192-swiglu-epilogue: when ffn_down also reads the Q8_1 activation,
-        // the whole gate -> up -> SwiGLU -> quantize chain collapses into the two
-        // projections, because the up projection can apply SwiGLU against the
-        // already-written gate and emit the quantized activation from its own
-        // accumulator. The FP32 up intermediate is then dead, so its allocation
-        // is where the Q8_1 result goes -- reusing it keeps resident memory flat
-        // and avoids writing the [batch, k] activation the same kernel is
-        // reading.
-        // A side-path update on ffn_down reads the FP32 SwiGLU output, which
-        // the fused epilogue never writes.
+        // opt-c192-swiglu-epilogue: when ffn_down also reads the Q8_1
+        // activation, the whole gate -> up -> SwiGLU -> quantize chain
+        // collapses into the two projections, because the up projection can
+        // apply SwiGLU against the already-written gate and emit the quantized
+        // activation from its own accumulator. The FP32 up intermediate is then
+        // dead, so its allocation is where the Q8_1 result goes -- reusing it
+        // keeps resident memory flat and avoids writing the [batch, k]
+        // activation the same kernel is reading. A side-path update on ffn_down
+        // reads the FP32 SwiGLU output, which the fused epilogue never writes.
         const bool ffn_down_side_path =
             Adapted && !lora_->sites[LoraSite(l, kLoraFfnDown)].empty();
         const bool fused_dual_swiglu =
@@ -1217,12 +1216,12 @@ tokenization::TokenId QwenGpuExecutor::ForwardPromptChunkImpl(
         if (half_prefill && adapted_ffn_inputs) {
           LaunchBatchedQuantGEMMFp16(layer.ffn_gate.type, layer.ffn_gate.data,
                                      arena_.d_scratch_bf16, arena_.d_ffn_gate,
-                                     output_rows, intermediate_size, hidden_size,
-                                     arena_.stream);
+                                     output_rows, intermediate_size,
+                                     hidden_size, arena_.stream);
           LaunchBatchedQuantGEMMFp16(layer.ffn_up.type, layer.ffn_up.data,
                                      arena_.d_scratch_bf16, arena_.d_ffn_up,
-                                     output_rows, intermediate_size, hidden_size,
-                                     arena_.stream);
+                                     output_rows, intermediate_size,
+                                     hidden_size, arena_.stream);
         } else if (half_prefill) {
           const bool paired = TryLaunchBatchedDualQuantGEMMSwiGLUFp16(
               layer.ffn_gate.type, layer.ffn_up.type, layer.ffn_gate.data,
