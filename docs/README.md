@@ -12,6 +12,7 @@ install it, run models, and extend it with your own.
    five steps.
 2. [Install](install/README.md): prepare the host, then use the container,
    the Debian or Arch Linux package, Nix, a build from source or Windows.
+   [Strix Point](strix-point.md) (`gfx1150`) has notes of its own.
 3. [Models](models/README.md): the classes, the memory each model needs, the
    files to download and the speed to expect.
 4. [Command line](cli/README.md): the `gufo` commands and their main options.
