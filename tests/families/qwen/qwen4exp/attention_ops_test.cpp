@@ -1115,7 +1115,7 @@ void CheckRankSlices(std::uint32_t n_tokens, std::uint32_t start_pos,
   Upload(&d_v, vh);
   Upload(&d_mask, mask);
   const std::uint32_t* mask_ptr = masked ? d_mask.get() : nullptr;
-  if (!q::WmmaCausalAttention(d_q.get(), d_gate.get(), d_k.get(), d_v.get(),
+  if (!q::WmmaCausalAttention(d_q.get(), d_gate.get(), d_k.get(), d_v.get(), {},
                               mask_ptr, mask_words, d_full.get(), n_tokens,
                               start_pos, kHeads, kKvHeads, kDim, kRatio,
                               nullptr)) {
@@ -1145,9 +1145,9 @@ void CheckRankSlices(std::uint32_t n_tokens, std::uint32_t start_pos,
     Upload(&d_rk, rk);
     Upload(&d_rv, rv);
     if (!q::WmmaCausalAttention(d_rq.get(), d_rgate.get(), d_rk.get(),
-                                d_rv.get(), mask_ptr, mask_words, d_out.get(),
-                                n_tokens, start_pos, kHeads / kKvHeads, 1, kDim,
-                                kRatio, nullptr)) {
+                                d_rv.get(), {}, mask_ptr, mask_words,
+                                d_out.get(), n_tokens, start_pos,
+                                kHeads / kKvHeads, 1, kDim, kRatio, nullptr)) {
       throw std::runtime_error("WMMA attention rejected a rank's heads");
     }
     const auto out = Download(&d_out, rq.size());
