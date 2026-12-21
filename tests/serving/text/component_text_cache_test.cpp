@@ -5661,8 +5661,12 @@ void RetokenizedAnswerMovesLaterImages() {
 // continues from five cached tokens. The figures are 4d83997a's CPU build
 // (its cache identity names no GPU architecture) with the pinned toolchain's
 // ABI (64-bit Linux, libstdc++), where one more charged stock byte refuses
-// the capture. Other ABIs size the charged objects differently; there the
-// retry runs without the reservation.
+// the capture. Other ABIs size the charged objects differently. On 64-bit
+// Linux with an older libstdc++ (GCC 13's, which Strycast's nightly builds
+// with) the two sessions charge 69,487 bytes, so the reservation is taken
+// from the measured charge and leaves the same 3,433 spare bytes; the exact
+// figure is only checked against the libstdc++ it was measured with. On other
+// ABIs the retry runs without the reservation.
 void StockChargesMeetAFixedBudget() {
   // 50 stands for <|im_end|>; the template trims whitespace before it.
   static const std::map<TextRunnerToken, std::string> pieces{
@@ -5699,10 +5703,14 @@ void StockChargesMeetAFixedBudget() {
 #if defined(__linux__) && defined(__x86_64__) && defined(__GLIBCXX__) && \
     _GLIBCXX_USE_CXX11_ABI && !defined(_GLIBCXX_DEBUG) &&                \
     __SIZEOF_POINTER__ == 8
-  assert(runner->ledger->Snapshot().ram_bytes == 69'547);
-  pressure =
-      runner->ledger->Reserve(cache::ResourceCategory::kMetadata, 4'121'324)
-          .Convert();
+  const std::size_t charged = runner->ledger->Snapshot().ram_bytes;
+#if _GLIBCXX_RELEASE >= 16
+  assert(charged == 69'547);
+#endif
+  pressure = runner->ledger
+                 ->Reserve(cache::ResourceCategory::kMetadata,
+                           (std::size_t{1} << 22) - charged - 3'433)
+                 .Convert();
 #endif
   (void)lease->Commit({}, {}, frontier);
   pressure = {};
