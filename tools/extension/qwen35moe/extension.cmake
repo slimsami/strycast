@@ -177,6 +177,7 @@ gufo_extension_target(
     q35/model/hip/decode.cpp
     q35/model/hip/decode_step.cpp
     q35/model/hip/executor.cpp
+    q35/model/hip/lora.cpp
     q35/model/hip/model_loader.cpp
     q35/model/hip/prefill.cpp
     q35/model/hip/prefill_chunk.cpp
