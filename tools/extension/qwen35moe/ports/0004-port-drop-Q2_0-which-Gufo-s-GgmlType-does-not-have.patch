@@ -1,4 +1,4 @@
-From 463872fadb83f8a660c88bc294c929aef60a2649 Mon Sep 17 00:00:00 2001
+From e9f26b150a00e52787cd51e5fd3d19fdf21d1217 Mon Sep 17 00:00:00 2001
 From: Sami Slimani <slimsamister@gmail.com>
 Date: Fri, 11 Dec 2026 09:05:20 +0100
 Subject: [PATCH] port: drop Q2_0, which Gufo's GgmlType does not have
@@ -27,18 +27,18 @@ index cee0820..a115d6e 100644
    }
    return {};
 diff --git a/q35/family/qwen4exp_engine/rocm/executor_layers.cpp b/q35/family/qwen4exp_engine/rocm/executor_layers.cpp
-index 49e939e..96c08d6 100644
+index c5bd858..f33ff0c 100644
 --- a/q35/family/qwen4exp_engine/rocm/executor_layers.cpp
 +++ b/q35/family/qwen4exp_engine/rocm/executor_layers.cpp
-@@ -1809,7 +1809,6 @@ bool Executor::WmmaExperts(const DeviceLayer& l, std::uint32_t n_tokens) const {
+@@ -2420,7 +2420,6 @@ bool Executor::WmmaExperts(const DeviceLayer& l, std::uint32_t n_tokens) const {
            l.ffn_down_exps.type == GgmlType::kQ5_K ||
            l.ffn_down_exps.type == GgmlType::kQ6_K ||
            l.ffn_down_exps.type == GgmlType::kQ8_0 ||
 -          l.ffn_down_exps.type == GgmlType::kQ2_0 ||
            l.ffn_down_exps.type == GgmlType::kQ5_0) &&
-          c.hidden_size % 256 == 0 && c.expert_ff % 64 == 0 &&
-          (l.ffn_down_exps.type != GgmlType::kQ6_K || c.expert_ff % 256 == 0);
-@@ -1887,7 +1886,6 @@ bool Executor::MoeExperts(const DeviceLayer& l, const float* x, float* out,
+          c.hidden_size % 256 == 0 && l.ffn_gate_exps.rows % 64 == 0 &&
+          (l.ffn_down_exps.type != GgmlType::kQ6_K ||
+@@ -2504,7 +2503,6 @@ bool Executor::MoeExperts(const DeviceLayer& l, const float* x, float* out,
          : l.ffn_down_exps.type == GgmlType::kQ5_K   ? WeightType::kQ5_K
          : l.ffn_down_exps.type == GgmlType::kQ6_K   ? WeightType::kQ6_K
          : l.ffn_down_exps.type == GgmlType::kIQ4_NL ? WeightType::kIQ4_NL
@@ -47,10 +47,10 @@ index 49e939e..96c08d6 100644
                                                      : WeightType::kQ5_1;
      // Prefill takes the gate/up map's 128-token tiles: each wave decodes its
 diff --git a/q35/family/qwen4exp_model/weights.cpp b/q35/family/qwen4exp_model/weights.cpp
-index a806b27..2ad8ac0 100644
+index 5d710c1..88b894a 100644
 --- a/q35/family/qwen4exp_model/weights.cpp
 +++ b/q35/family/qwen4exp_model/weights.cpp
-@@ -32,8 +32,6 @@ struct Format {
+@@ -35,8 +35,6 @@ struct Format {
        return {32, 18};
      case GgmlType::kQ5_0:
        return {32, 22};
@@ -59,7 +59,7 @@ index a806b27..2ad8ac0 100644
      case GgmlType::kIQ2_S:
        return {256, 82};
      case GgmlType::kIQ3_XXS:
-@@ -187,7 +185,7 @@ struct Binder {
+@@ -200,7 +198,7 @@ struct Binder {
      const auto experts = {
          GgmlType::kQ4_K,  GgmlType::kQ5_K,    GgmlType::kQ6_K,
          GgmlType::kQ5_1,  GgmlType::kQ5_0,    GgmlType::kQ8_0,
@@ -69,7 +69,7 @@ index a806b27..2ad8ac0 100644
          GgmlType::kIQ4_NL};
  
 diff --git a/q35/family/qwen4exp_model/weights.hpp b/q35/family/qwen4exp_model/weights.hpp
-index c202914..5844487 100644
+index 41b6a89..ddb0354 100644
 --- a/q35/family/qwen4exp_model/weights.hpp
 +++ b/q35/family/qwen4exp_model/weights.hpp
 @@ -26,7 +26,7 @@ namespace strycast::models::qwen4exp {
