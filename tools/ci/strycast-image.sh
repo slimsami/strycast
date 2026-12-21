@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Publish the OCI image of a Strycast release: its Linux bundle on the base in
 # tools/ci/Containerfile, tagged <version> (v0.26.0-strycast.1 gives
-# 0.26.0-strycast.1) and latest. Run by .github/workflows/release.yml after the
-# release exists.
+# 0.26.0-strycast.1), and latest when TAG is the repository's latest release,
+# so publishing an older release's missing image leaves latest alone. Run by
+# .github/workflows/release.yml after the release exists.
 #
 # Environment: GH_TOKEN, REPO (owner/name), TAG (the release tag), ACTOR (the
 # registry user), and optionally PUBLISH (false builds and checks the image
@@ -55,6 +56,11 @@ if [ "${PUBLISH:-true}" != true ]; then
   exit 0
 fi
 docker push "$image:$version"
+newest=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+if [ "$TAG" != "$newest" ]; then
+  echo "Published \`$image:$version\`; \`latest\` stays on $newest's image." | tee -a "$summary"
+  exit 0
+fi
 docker tag "$image:$version" "$image:latest"
 docker push "$image:latest"
 echo "Published \`$image:$version\` and \`latest\`." | tee -a "$summary"

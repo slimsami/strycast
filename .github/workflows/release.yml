@@ -77,10 +77,12 @@ jobs:
       contents: read # the release bundle
       packages: write # ghcr.io/<owner>/strycast
     steps:
-      - name: Check out the release
+      # This workflow's own copy of the image script and Containerfile, not
+      # the release tag's: the image's content is the release's bundle, and an
+      # older release's missing image is then built with the current fixes.
+      - name: Check out the image script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release.outputs.tag }}
           persist-credentials: false
 
       - name: Build and push the image
