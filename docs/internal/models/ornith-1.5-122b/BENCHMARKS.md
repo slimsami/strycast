@@ -39,6 +39,8 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens. Depth
 | 16,384 | 876.23 | 298.75 | +193.3% | 27.17 | 23.75 | +14.4% |
 | 32,768 | 716.44 | 252.70 | +183.5% | 24.93 | 21.48 | +16.1% |
 | 65,536 | 516.15 | 193.55 | +166.7% | 21.28 | 18.00 | +18.2% |
+| 131,072 | TODO | TODO | TODO | TODO | TODO | TODO |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar-q4km.svg)
@@ -52,18 +54,20 @@ with depth: it is behind AR from 16,384 (20.54 against 21.28 tok/s at
 are N/A because its `draft-mtp` loads the whole GGUF again as the draft model,
 which does not fit.
 
-<!-- bench:single-mtp-q4km -->
-| Ornith 122B Q4_K_M MTP<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 1141.65 | N/A | N/A | 36.39 | N/A | N/A | 33.35 | N/A | N/A |
-| 4,096 | 1020.14 | N/A | N/A | 31.45 | N/A | N/A | 35.04 | N/A | N/A |
-| 8,192 | 966.20 | N/A | N/A | 32.86 | N/A | N/A | 33.27 | N/A | N/A |
-| 16,384 | 861.85 | N/A | N/A | 29.98 | N/A | N/A | 26.87 | N/A | N/A |
-| 32,768 | 706.00 | N/A | N/A | 25.99 | N/A | N/A | 23.21 | N/A | N/A |
-| 65,536 | 521.29 | N/A | N/A | 22.41 | N/A | N/A | 20.54 | N/A | N/A |
+<!-- bench:single-drafter-mtp-q4km -->
+| Ornith 122B Q4_K_M MTP<br>Depth (tokens) | Gufo pp (tok/s) | Gufo tg mixed (tok/s) | llama.cpp AR tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp AR tg repetitive (tok/s) | Gain repetitive |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1141.65 | 36.39 | N/A | N/A | 33.35 | N/A | N/A |
+| 4,096 | 1020.14 | 31.45 | N/A | N/A | 35.04 | N/A | N/A |
+| 8,192 | 966.20 | 32.86 | N/A | N/A | 33.27 | N/A | N/A |
+| 16,384 | 861.85 | 29.98 | N/A | N/A | 26.87 | N/A | N/A |
+| 32,768 | 706.00 | 25.99 | N/A | N/A | 23.21 | N/A | N/A |
+| 65,536 | 521.29 | 22.41 | N/A | N/A | 20.54 | N/A | N/A |
+| 131,072 | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, MTP](artifacts/charts/single-mtp-q4km.svg)
+![Single user, MTP](artifacts/charts/single-drafter-mtp-q4km.svg)
 
 ## Loading time
 

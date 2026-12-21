@@ -28,6 +28,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 | 32,768 | 1647.00 | 335.69 | +390.6% | 30.38 | 17.66 | +72.0% |
 | 65,536 | 1573.71 | 245.56 | +540.9% | 30.75 | 12.68 | +142.5% |
 | 131,072 | 1476.13 | 158.31 | +832.4% | 30.48 | 8.77 | +247.5% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar.svg)
@@ -38,7 +39,7 @@ pp is the highest measured rate per engine and depth across mixed/repetitive
 text, including Strycast's predictor catch-up. llama.cpp's MTP text matches
 its AR text only at depth 0.
 
-<!-- bench:single-mtp -->
+<!-- bench:single-drafter-mtp -->
 | Flash-Next IQ4_XS MTP<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 1769.81 | 490.56 | +260.8% | 42.08 | 30.27 | +39.0% | 161.75 | 44.00 | +267.6% |
@@ -49,9 +50,10 @@ its AR text only at depth 0.
 | 32,768 | 1562.18 | 312.20 | +400.4% | 46.33 | 26.26 | +76.4% | 146.80 | 37.47 | +291.8% |
 | 65,536 | 1494.17 | 224.84 | +564.5% | 46.97 | 18.19 | +158.2% | 143.70 | 29.33 | +389.9% |
 | 131,072 | 1421.02 | 147.68 | +862.2% | 48.32 | 15.81 | +205.6% | 141.65 | 21.67 | +553.7% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, MTP](artifacts/charts/single-mtp.svg)
+![Single user, MTP](artifacts/charts/single-drafter-mtp.svg)
 
 ## Multiple users, autoregressive
 
@@ -76,7 +78,7 @@ Same pp2048 mixed/repetitive prompts as single-user d0, tg128, context 4096
 per user. All sessions prefilled before timed decoding; rates sum individual
 request decode rates.
 
-<!-- bench:multi-mtp -->
+<!-- bench:multi-drafter-mtp -->
 | Flash-Next IQ4_XS MTP<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 41.86 | 31.03 | +34.9% | 162.49 | 44.07 | +268.7% |
@@ -86,7 +88,7 @@ request decode rates.
 | 8 | 142.68 | 65.76 | +117.0% | 252.61 | 57.53 | +339.1% |
 <!-- /bench -->
 
-![Multiple users, MTP](artifacts/charts/multi-mtp.svg)
+![Multiple users, MTP](artifacts/charts/multi-drafter-mtp.svg)
 
 ## Loading time
 

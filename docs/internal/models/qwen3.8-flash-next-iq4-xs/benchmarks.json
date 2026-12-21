@@ -1,0 +1,2553 @@
+{
+  "schema": "gufo-benchmarks/2",
+  "model": {
+    "id": "qwen3.8-flash-next-iq4-xs",
+    "name": "Qwen3.8 Flash-Next UD-IQ4_XS",
+    "short": "Flash-Next IQ4_XS",
+    "category": "llm",
+    "summary": "Qwen3.8 Flash-Next in Unsloth's UD-IQ4_XS quantization with the shared-Q8_0 MTP predictor, served by Strycast on a 96 GB Strix Halo machine, measured against llama.cpp; the DFlash2 drafter suites are not measured.",
+    "format": "Unsloth UD-IQ4_XS GGUF, shared-Q8_0 MTP predictor",
+    "max_context": 262144,
+    "drafter": "dflash2",
+    "sources": [
+      "src/models/qwen38_flash_next/**",
+      "src/families/qwen/qwen4exp_engine/**",
+      "src/families/qwen/qwen4exp_kernels/**",
+      "src/families/qwen/qwen4exp_mmq/**",
+      "src/families/qwen/qwen4exp_model/**"
+    ],
+    "variants": {
+      "default": {
+        "label": "IQ4_XS"
+      }
+    },
+    "class": "large-moe"
+  },
+  "hosts": {
+    "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 15.3.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 20,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.0.0-38-generic",
+      "memoryTotalBytes": 99804033024,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject"
+    },
+    "llama.cpp": {
+      "name": "llama.cpp",
+      "role": "reference",
+      "homepage": "https://github.com/ggml-org/llama.cpp"
+    }
+  },
+  "runs": {
+    "gufo-2026-11-09-274e0ba0-loading": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "58905",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "file cache reset before each launch with the supplied --drop-caches command",
+        "readiness = HTTP 200 on /ready"
+      ]
+    },
+    "llama.cpp-2026-11-02-68d9053a-loading": {
+      "engine": "llama.cpp",
+      "version": "b11429-68d9053a",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "llama-server",
+        "-m",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "-c",
+        "262144",
+        "-np",
+        "1",
+        "--port",
+        "38753",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0"
+      ],
+      "notes": [
+        "llama.cpp: llama-server version: 0.4.1 (build 11429, commit 68d9053a)",
+        "file cache reset before each launch with the supplied --drop-caches command",
+        "readiness = HTTP 200 on /health"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-memory": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "44671",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "--context",
+        "133121",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
+      "notes": [
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar"
+      ]
+    },
+    "llama.cpp-2026-11-02-68d9053a-memory": {
+      "engine": "llama.cpp",
+      "version": "b11429-68d9053a",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "llama-server",
+        "-m",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "-c",
+        "133121",
+        "-np",
+        "1",
+        "--port",
+        "46989",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0"
+      ],
+      "notes": [
+        "llama.cpp: llama-server version: 0.4.1 (build 11429, commit 68d9053a)",
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-multi-ar-ar": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "gufo serve --port 33167 --sessions 8 llm --model Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8",
+        "fresh server per concurrency level"
+      ]
+    },
+    "llama.cpp-2026-11-02-68d9053a-multi-ar-ar": {
+      "engine": "llama.cpp",
+      "version": "b11429-68d9053a",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "llama-server version: 0.4.1 (build 11429, commit 68d9053a)",
+        "llama-server -m Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf -c 32768 -np 8 --port 41497 --host 127.0.0.1 --alias bench -ngl 999 -fa on --cache-reuse 0 --jinja --reasoning off --cache-ram 0",
+        "fresh server per concurrency level"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-multi-mixed-ar": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "gufo serve --port 51947 --sessions 1 llm --model Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8",
+        "fresh server per concurrency level"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-multi-mixed-mtp": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "gufo serve --port 37167 --sessions 8 llm --model Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --speculative mtp --mtp-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+        "fresh server per concurrency level"
+      ]
+    },
+    "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp": {
+      "engine": "llama.cpp",
+      "version": "b11429-6fcaa16f",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "llama-server-mtp version: 0.4.1 (build 11429, commit 6fcaa16f)",
+        "llama-server-mtp -m Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf -c 32768 -np 8 --port 41275 --host 127.0.0.1 --alias bench -ngl 999 -fa on --cache-reuse 0 --jinja --reasoning off --cache-ram 0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-ngl 999",
+        "fresh server per concurrency level"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-multi-repetition-ar": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "gufo serve --port 58139 --sessions 1 llm --model Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8",
+        "fresh server per concurrency level"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-multi-repetition-mtp": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "gufo serve --port 42753 --sessions 8 llm --model Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --speculative mtp --mtp-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+        "fresh server per concurrency level"
+      ]
+    },
+    "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp": {
+      "engine": "llama.cpp",
+      "version": "b11429-6fcaa16f",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "notes": [
+        "llama-server-mtp version: 0.4.1 (build 11429, commit 6fcaa16f)",
+        "llama-server-mtp -m Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf -c 32768 -np 8 --port 34053 --host 127.0.0.1 --alias bench -ngl 999 -fa on --cache-reuse 0 --jinja --reasoning off --cache-ram 0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-ngl 999",
+        "fresh server per concurrency level"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-single-ar": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "54753",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "--context",
+        "133760",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.161 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "llama.cpp-2026-11-02-68d9053a-single-ar": {
+      "engine": "llama.cpp",
+      "version": "b11429-68d9053a",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "llama-server",
+        "-m",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "-c",
+        "133760",
+        "-np",
+        "1",
+        "--port",
+        "54887",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0"
+      ],
+      "notes": [
+        "llama.cpp: llama-server version: 0.4.1 (build 11429, commit 68d9053a)",
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-single-mtp": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "54895",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "--context",
+        "133760",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.161 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "llama.cpp-2026-11-02-6fcaa16f-single-mtp": {
+      "engine": "llama.cpp",
+      "version": "b11429-6fcaa16f",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "llama-server-mtp",
+        "-m",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "-c",
+        "133760",
+        "-np",
+        "1",
+        "--port",
+        "33623",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+        "--spec-draft-ngl",
+        "999"
+      ],
+      "notes": [
+        "llama.cpp: llama-server-mtp version: 0.4.1 (build 11429, commit 6fcaa16f)",
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "gufo-2026-11-09-274e0ba0-single-mtp-repetition": {
+      "engine": "gufo",
+      "version": "274e0ba01265d9a67dcd4507a5e1a8bb31e00bba",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-09",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "33837",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "--context",
+        "133760",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition": {
+      "engine": "llama.cpp",
+      "version": "b11429-6fcaa16f",
+      "date": "2026-11-02",
+      "host": "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872",
+      "command": [
+        "llama-server-mtp",
+        "-m",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "-c",
+        "133760",
+        "-np",
+        "1",
+        "--port",
+        "46435",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+        "--spec-draft-ngl",
+        "999"
+      ],
+      "notes": [
+        "llama.cpp: llama-server-mtp version: 0.4.1 (build 11429, commit 6fcaa16f)",
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens"
+      ]
+    }
+  },
+  "suites": [
+    {
+      "id": "single-ar",
+      "title": "Single user, autoregressive",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar"
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1876.7,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.97,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1786.6,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.94,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1770.33,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.89,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1714.22,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.95,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1699.29,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.9,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1647.0,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.38,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1573.71,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.75,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1476.13,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.48,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 542.7,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 22.46,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 4096
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 502.28,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 21.69,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 8192
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 472.54,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 21.04,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 12288
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 437.07,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 20.33,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 16384
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 411.06,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 19.65,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 32768
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 335.69,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 17.66,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 65536
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 245.56,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 12.68,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 131072
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 158.31,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 8.77,
+              "sd": null,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-drafter",
+      "title": "Single user, DFlash2",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "drafter",
+        "drafter": "dflash2"
+      },
+      "axes": [
+        "depth",
+        "workload"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "mixed"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "repetitive"
+          },
+          "status": "todo"
+        }
+      ]
+    },
+    {
+      "id": "single-drafter-mtp",
+      "title": "Single user, MTP",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "drafter",
+        "drafter": "mtp"
+      },
+      "axes": [
+        "depth",
+        "workload"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1748.8,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 42.08,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1769.81,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 161.75,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1696.43,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 50.58,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1681.7,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 150.92,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1661.84,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 47.62,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1645.43,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 150.09,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1594.52,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 46.44,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1607.35,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 142.66,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1589.96,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 49.26,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1586.17,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 145.85,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1562.18,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 46.33,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1555.78,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 146.8,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1494.17,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 46.97,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1485.69,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 143.7,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1421.02,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 48.32,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1396.8,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 141.65,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 0,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 485.4,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 30.27,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 0,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 490.56,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 44.0,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 4096,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 454.03,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 31.82,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 4096,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 453.36,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 42.21,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 8192,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 427.43,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 29.93,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 8192,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 428.2,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 42.3,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 12288,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 402.38,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 27.47,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 12288,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 403.16,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 40.36,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 16384,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 378.73,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 29.72,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 16384,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 380.28,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 40.41,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 32768,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 310.6,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 26.26,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 32768,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 312.2,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 37.47,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 65536,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 222.78,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 18.19,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 65536,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 224.84,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 29.33,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 131072,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 147.68,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 15.81,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "depth": 131072,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 146.77,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 21.67,
+              "sd": null,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-ar",
+      "title": "Multiple users, autoregressive",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 30.9919189263875,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 55.507059174401945,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 93.48985751842258,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 119.97161625149182,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 136.4881687112469,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 23.101945093534905,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 36.48075827902305,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 56.78140832770386,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 61.835229327879624,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 73.69179791827162,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-drafter",
+      "title": "Multiple users, DFlash2",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "drafter": "dflash2"
+      },
+      "axes": [
+        "concurrency",
+        "workload",
+        "mode"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        }
+      ]
+    },
+    {
+      "id": "multi-drafter-mtp",
+      "title": "Multiple users, MTP",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "drafter": "mtp"
+      },
+      "axes": [
+        "concurrency",
+        "workload",
+        "mode"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "ar"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 30.981336663441024,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 41.86461484430221,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive",
+            "mode": "ar"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 30.632760121885944,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 162.48604522557625,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 70.70431203069683,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 172.69402952657143,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 108.36298130485604,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 217.26893379863247,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 128.0786660837467,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 236.6259080194375,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 142.6799716705229,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 252.60953925493604,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 31.02924239438119,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 44.06880379707831,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 40.60225020354839,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 50.89187512739035,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 45.96955827115709,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 49.86017990807021,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 53.656345104186435,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 51.14658763344945,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-mixed-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 65.76156541449924,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive",
+            "mode": "drafter"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-6fcaa16f-multi-repetition-mtp",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 57.525649084131956,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading time",
+      "fixed": {
+        "context": 262144,
+        "concurrency": 1
+      },
+      "axes": [
+        "model_variant"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-loading",
+          "metrics": {
+            "load_ready_s": {
+              "value": 11.785,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-loading",
+          "metrics": {
+            "load_ready_s": {
+              "value": 32.154,
+              "sd": null,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory occupation",
+      "fixed": {
+        "context": 133121,
+        "mode": "ar",
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "16K prefix, pp4096 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 82710332702.72
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-11-09-274e0ba0-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 80842021928.96
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "workload": "16K prefix, pp4096 + tg128"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 77406048092.16
+            }
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "llama.cpp-2026-11-02-68d9053a-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 77051713290.24
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

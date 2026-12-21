@@ -44,6 +44,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 | 32,768 | 1947.51 | 846.06 | +130.2% | 51.81 | 45.13 | +14.8% |
 | 65,536 | 1403.82 | 611.04 | +129.7% | 45.10 | 39.44 | +14.4% |
 | 131,072 | 890.15 | 395.50 | +125.1% | 35.84 | 31.57 | +13.5% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar-q4.svg)
@@ -61,6 +62,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 | 32,768 | 1891.16 | 797.00 | +137.3% | 48.17 | 42.17 | +14.2% |
 | 65,536 | 1362.09 | 583.86 | +133.3% | 42.24 | 37.11 | +13.8% |
 | 131,072 | 873.96 | 385.23 | +126.9% | 34.09 | 30.13 | +13.1% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar-q6.svg)
@@ -78,6 +80,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 | 32,768 | 1819.51 | 774.25 | +135.0% | 45.23 | 40.57 | +11.5% |
 | 65,536 | 1323.90 | 574.61 | +130.4% | 39.92 | 35.80 | +11.5% |
 | 131,072 | 856.64 | 377.60 | +126.9% | 32.55 | 29.32 | +11.0% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar-q8.svg)
@@ -95,6 +98,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 | 32,768 | 1913.49 | 827.87 | +131.1% | 61.22 | 52.52 | +16.6% |
 | 65,536 | 1372.73 | 599.07 | +129.1% | 52.01 | 45.13 | +15.2% |
 | 131,072 | 879.49 | 393.85 | +123.3% | 40.15 | 35.15 | +14.2% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
 ![Single user, autoregressive](artifacts/charts/single-ar-q4km.svg)
@@ -104,7 +108,7 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens.
 pp is the highest measured rate per engine and depth across mixed/repetitive
 text.
 
-<!-- bench:single-dflash2-q4 -->
+<!-- bench:single-drafter-q4 -->
 | Qwen35B-A3B Q4 DFlash2<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 3146.93 | 1307.78 | +140.6% | 81.87 | 71.68 | +14.2% | 218.56 | 110.69 | +97.5% |
@@ -115,13 +119,14 @@ text.
 | 32,768 | 1838.97 | 808.49 | +127.5% | 64.46 | 58.36 | +10.5% | 175.52 | 98.85 | +77.6% |
 | 65,536 | 1342.96 | 589.76 | +127.7% | 56.78 | 58.65 | -3.2% | 146.67 | 79.62 | +84.2% |
 | 131,072 | 856.69 | 383.37 | +123.5% | 50.04 | 46.40 | +7.8% | 120.69 | 59.31 | +103.5% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, DFlash2](artifacts/charts/single-dflash2-q4.svg)
+![Single user, DFlash2](artifacts/charts/single-drafter-q4.svg)
 
 ---
 
-<!-- bench:single-dflash2-q6 -->
+<!-- bench:single-drafter-q6 -->
 | Qwen35B-A3B Q6 DFlash2<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 3004.80 | 1188.48 | +152.8% | 72.58 | 66.03 | +9.9% | 189.21 | 98.96 | +91.2% |
@@ -132,13 +137,14 @@ text.
 | 32,768 | 1768.09 | 760.81 | +132.4% | 59.52 | 53.51 | +11.2% | 155.20 | 90.82 | +70.9% |
 | 65,536 | 1295.28 | 563.69 | +129.8% | 55.98 | 47.62 | +17.6% | 130.01 | 73.87 | +76.0% |
 | 131,072 | 835.23 | 373.09 | +123.9% | 50.46 | 43.47 | +16.1% | 110.39 | 55.46 | +99.0% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, DFlash2](artifacts/charts/single-dflash2-q6.svg)
+![Single user, DFlash2](artifacts/charts/single-drafter-q6.svg)
 
 ---
 
-<!-- bench:single-dflash2-q8 -->
+<!-- bench:single-drafter-q8 -->
 | Qwen35B-A3B Q8 DFlash2<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 2780.14 | 1212.36 | +129.3% | 69.80 | 63.24 | +10.4% | 176.20 | 90.83 | +94.0% |
@@ -149,13 +155,14 @@ text.
 | 32,768 | 1705.56 | 755.08 | +125.9% | 57.33 | 52.81 | +8.6% | 145.81 | 83.36 | +74.9% |
 | 65,536 | 1270.00 | 561.23 | +126.3% | 50.52 | 47.03 | +7.4% | 123.22 | 68.52 | +79.8% |
 | 131,072 | 822.22 | 371.68 | +121.2% | 46.90 | 41.63 | +12.7% | 105.71 | 52.15 | +102.7% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, DFlash2](artifacts/charts/single-dflash2-q8.svg)
+![Single user, DFlash2](artifacts/charts/single-drafter-q8.svg)
 
 ---
 
-<!-- bench:single-dflash2-q4km -->
+<!-- bench:single-drafter-q4km -->
 | Qwen35B-A3B Q4_K_M DFlash2<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 3026.06 | 1266.45 | +138.9% | 81.25 | 82.15 | -1.1% | 234.17 | 120.43 | +94.4% |
@@ -166,16 +173,17 @@ text.
 | 32,768 | 1801.27 | 793.40 | +127.0% | 75.46 | 65.11 | +15.9% | 188.16 | 101.86 | +84.7% |
 | 65,536 | 1319.61 | 581.57 | +126.9% | 69.53 | 61.47 | +13.1% | 153.22 | 78.58 | +95.0% |
 | 131,072 | 844.01 | 381.70 | +121.1% | 63.32 | 47.25 | +34.0% | 126.83 | 65.09 | +94.9% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, DFlash2](artifacts/charts/single-dflash2-q4km.svg)
+![Single user, DFlash2](artifacts/charts/single-drafter-q4km.svg)
 
 ## Single user, MTP
 
 The GGUF's own MTP head on both engines. pp is the highest measured rate per
 engine and depth across mixed/repetitive text.
 
-<!-- bench:single-mtp-q4 -->
+<!-- bench:single-drafter-mtp-q4 -->
 | Qwen35B-A3B Q4 MTP<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 3381.55 | 1353.27 | +149.9% | 80.41 | 71.58 | +12.3% | 106.36 | 106.80 | -0.4% |
@@ -186,13 +194,14 @@ engine and depth across mixed/repetitive text.
 | 32,768 | 1917.88 | 780.33 | +145.8% | 72.38 | 56.30 | +28.6% | 87.35 | 91.41 | -4.4% |
 | 65,536 | 1367.86 | 558.58 | +144.9% | 56.50 | 51.16 | +10.4% | 74.05 | 77.66 | -4.6% |
 | 131,072 | 868.25 | 358.22 | +142.4% | 40.24 | 42.46 | -5.2% | 55.36 | 62.78 | -11.8% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, MTP](artifacts/charts/single-mtp-q4.svg)
+![Single user, MTP](artifacts/charts/single-drafter-mtp-q4.svg)
 
 ---
 
-<!-- bench:single-mtp-q6 -->
+<!-- bench:single-drafter-mtp-q6 -->
 | Qwen35B-A3B Q6 MTP<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 3200.04 | 1229.36 | +160.3% | 70.85 | 55.92 | +26.7% | 97.10 | 95.74 | +1.4% |
@@ -203,13 +212,14 @@ engine and depth across mixed/repetitive text.
 | 32,768 | 1855.35 | 736.49 | +151.9% | 64.57 | 56.45 | +14.4% | 80.83 | 82.56 | -2.1% |
 | 65,536 | 1337.18 | 536.13 | +149.4% | 55.58 | 46.05 | +20.7% | 69.25 | 72.56 | -4.6% |
 | 131,072 | 856.44 | 346.69 | +147.0% | 41.87 | 36.02 | +16.2% | 52.46 | 57.91 | -9.4% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, MTP](artifacts/charts/single-mtp-q6.svg)
+![Single user, MTP](artifacts/charts/single-drafter-mtp-q6.svg)
 
 ---
 
-<!-- bench:single-mtp-q8 -->
+<!-- bench:single-drafter-mtp-q8 -->
 | Qwen35B-A3B Q8 MTP<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain pp | Gufo tg mixed (tok/s) | llama.cpp tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | 2952.94 | 1254.59 | +135.4% | 63.94 | 59.00 | +8.4% | 88.37 | 88.43 | -0.1% |
@@ -220,9 +230,10 @@ engine and depth across mixed/repetitive text.
 | 32,768 | 1780.30 | 731.51 | +143.4% | 59.89 | 54.15 | +10.6% | 74.67 | 77.29 | -3.4% |
 | 65,536 | 1308.68 | 528.60 | +147.6% | 49.64 | 45.34 | +9.5% | 64.91 | 67.10 | -3.3% |
 | 131,072 | 841.08 | 346.35 | +142.8% | 38.08 | 36.09 | +5.5% | 49.98 | 54.62 | -8.5% |
+| 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
 
-![Single user, MTP](artifacts/charts/single-mtp-q8.svg)
+![Single user, MTP](artifacts/charts/single-drafter-mtp-q8.svg)
 
 ## Multiple users, autoregressive
 
@@ -299,7 +310,7 @@ llama.cpp's DFlash2 rows 6-43% faster, while llama.cpp's MTP rows moved
 between -19% and +20%. It also let one Gufo request that drafted before the
 others joined move a whole run between levels.
 
-<!-- bench:multi-dflash2-q4 -->
+<!-- bench:multi-drafter-q4 -->
 | Qwen35B-A3B Q4 DFlash2<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 81.69 | 71.29 | +14.6% | 234.98 | 101.44 | +131.6% |
@@ -309,11 +320,11 @@ others joined move a whole run between levels.
 | 8 | 192.35 | 166.10 | +15.8% | 226.28 | 164.93 | +37.2% |
 <!-- /bench -->
 
-![Multiple users, DFlash2](artifacts/charts/multi-dflash2-q4.svg)
+![Multiple users, DFlash2](artifacts/charts/multi-drafter-q4.svg)
 
 ---
 
-<!-- bench:multi-dflash2-q6 -->
+<!-- bench:multi-drafter-q6 -->
 | Qwen35B-A3B Q6 DFlash2<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 72.20 | 67.80 | +6.5% | 202.03 | 91.12 | +121.7% |
@@ -323,11 +334,11 @@ others joined move a whole run between levels.
 | 8 | 161.70 | 158.16 | +2.2% | 191.31 | 157.41 | +21.5% |
 <!-- /bench -->
 
-![Multiple users, DFlash2](artifacts/charts/multi-dflash2-q6.svg)
+![Multiple users, DFlash2](artifacts/charts/multi-drafter-q6.svg)
 
 ---
 
-<!-- bench:multi-dflash2-q8 -->
+<!-- bench:multi-drafter-q8 -->
 | Qwen35B-A3B Q8 DFlash2<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 69.53 | 62.75 | +10.8% | 188.07 | 85.30 | +120.5% |
@@ -337,11 +348,11 @@ others joined move a whole run between levels.
 | 8 | 181.81 | 147.45 | +23.3% | 187.25 | 137.26 | +36.4% |
 <!-- /bench -->
 
-![Multiple users, DFlash2](artifacts/charts/multi-dflash2-q8.svg)
+![Multiple users, DFlash2](artifacts/charts/multi-drafter-q8.svg)
 
 ---
 
-<!-- bench:multi-dflash2-q4km -->
+<!-- bench:multi-drafter-q4km -->
 | Qwen35B-A3B Q4_K_M DFlash2<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 80.86 | 81.52 | -0.8% | 248.37 | 106.00 | +134.3% |
@@ -351,13 +362,13 @@ others joined move a whole run between levels.
 | 8 | 198.46 | 166.60 | +19.1% | 225.38 | 202.94 | +11.1% |
 <!-- /bench -->
 
-![Multiple users, DFlash2](artifacts/charts/multi-dflash2-q4km.svg)
+![Multiple users, DFlash2](artifacts/charts/multi-drafter-q4km.svg)
 
 ## Multiple users, MTP
 
 Same prompts and method as the DFlash2 table.
 
-<!-- bench:multi-mtp-q4 -->
+<!-- bench:multi-drafter-mtp-q4 -->
 | Qwen35B-A3B Q4 MTP<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 79.45 | 71.01 | +11.9% | 106.35 | 104.63 | +1.6% |
@@ -367,11 +378,11 @@ Same prompts and method as the DFlash2 table.
 | 8 | 228.17 | 171.86 | +32.8% | 193.34 | 153.02 | +26.3% |
 <!-- /bench -->
 
-![Multiple users, MTP](artifacts/charts/multi-mtp-q4.svg)
+![Multiple users, MTP](artifacts/charts/multi-drafter-mtp-q4.svg)
 
 ---
 
-<!-- bench:multi-mtp-q6 -->
+<!-- bench:multi-drafter-mtp-q6 -->
 | Qwen35B-A3B Q6 MTP<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 70.11 | 59.63 | +17.6% | 97.23 | 96.69 | +0.6% |
@@ -381,11 +392,11 @@ Same prompts and method as the DFlash2 table.
 | 8 | 196.88 | 143.40 | +37.3% | 168.84 | 126.85 | +33.1% |
 <!-- /bench -->
 
-![Multiple users, MTP](artifacts/charts/multi-mtp-q6.svg)
+![Multiple users, MTP](artifacts/charts/multi-drafter-mtp-q6.svg)
 
 ---
 
-<!-- bench:multi-mtp-q8 -->
+<!-- bench:multi-drafter-mtp-q8 -->
 | Qwen35B-A3B Q8 MTP<br>Users | Gufo mixed (tok/s) | llama.cpp mixed (tok/s) | Gain | Gufo repetitive (tok/s) | llama.cpp repetitive (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 63.44 | 59.64 | +6.4% | 88.49 | 89.13 | -0.7% |
@@ -395,7 +406,7 @@ Same prompts and method as the DFlash2 table.
 | 8 | 211.34 | 144.96 | +45.8% | 158.59 | 150.95 | +5.1% |
 <!-- /bench -->
 
-![Multiple users, MTP](artifacts/charts/multi-mtp-q8.svg)
+![Multiple users, MTP](artifacts/charts/multi-drafter-mtp-q8.svg)
 
 ## Loading time
 

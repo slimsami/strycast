@@ -107,7 +107,8 @@
         16384,
         32768,
         65536,
-        131072
+        131072,
+        258048
       ],
       "context": 133760,
       "depth_tolerance": 0.005,
@@ -117,9 +118,10 @@
       },
       "repetitions": 1,
       "metric": "tok/s",
-      "better": "higher"
+      "better": "higher",
+      "long_context": 262144
     },
-    "single-dflash2": {
+    "single-drafter": {
       "title": "Single user, DFlash2",
       "per_variant": true,
       "speculative": true,
@@ -133,7 +135,8 @@
         16384,
         32768,
         65536,
-        131072
+        131072,
+        258048
       ],
       "context": 133760,
       "depth_tolerance": 0.005,
@@ -145,15 +148,55 @@
       "metric": "tok/s",
       "better": "higher",
       "workloads": {
-        "single-dflash2": {
+        "single-drafter": {
           "label": "mixed",
           "workload": "prose"
         },
-        "single-dflash2-repetition": {
+        "single-drafter-repetition": {
           "label": "repetitive",
           "workload": "repetition"
         }
-      }
+      },
+      "long_context": 262144
+    },
+    "single-drafter-mtp": {
+      "title": "Single user, MTP",
+      "per_variant": true,
+      "speculative": true,
+      "prompt_tokens": 2048,
+      "output_tokens": 128,
+      "depths": [
+        0,
+        4096,
+        8192,
+        12288,
+        16384,
+        32768,
+        65536,
+        131072,
+        258048
+      ],
+      "context": 133760,
+      "depth_tolerance": 0.005,
+      "prefix": {
+        "generator": "synthetic-paragraphs",
+        "seed": 1
+      },
+      "repetitions": 1,
+      "metric": "tok/s",
+      "better": "higher",
+      "workloads": {
+        "single-drafter-mtp": {
+          "label": "mixed",
+          "workload": "prose"
+        },
+        "single-drafter-mtp-repetition": {
+          "label": "repetitive",
+          "workload": "repetition"
+        }
+      },
+      "drafter": "mtp",
+      "long_context": 262144
     },
     "multi-ar": {
       "title": "Multiple users, autoregressive",
@@ -180,7 +223,7 @@
       "corpus_layout": "homogeneous",
       "workload": "prose"
     },
-    "multi-dflash2": {
+    "multi-drafter": {
       "title": "Multiple users, DFlash2",
       "per_variant": true,
       "modes": [
@@ -215,6 +258,42 @@
         }
       }
     },
+    "multi-drafter-mtp": {
+      "title": "Multiple users, MTP",
+      "per_variant": true,
+      "modes": [
+        "mtp"
+      ],
+      "concurrency": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "context": 4096,
+      "output_tokens": 128,
+      "cache_prompt": true,
+      "warmup": 1,
+      "repetitions": 1,
+      "metric": "tok/s",
+      "better": "higher",
+      "prompt_tokens": 2048,
+      "prefill_first": true,
+      "workloads": {
+        "multi-mixed-mtp": {
+          "label": "mixed",
+          "corpus_layout": "homogeneous",
+          "workload": "prose"
+        },
+        "multi-repetition-mtp": {
+          "label": "repetitive",
+          "distinct_prompts": 8,
+          "workload": "repetition"
+        }
+      },
+      "drafter": "mtp"
+    },
     "loading": {
       "title": "Loading time",
       "per_variant": false,
@@ -246,6 +325,30 @@
       "metric": "GiB",
       "better": "lower",
       "mode": "ar"
+    }
+  },
+  "drafters": {
+    "mtp": {
+      "mode": "mtp",
+      "label": "MTP",
+      "gufo_args": [
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "{gguf}",
+        "--draft-tokens",
+        "2"
+      ],
+      "reference": {
+        "args": [
+          "--spec-type",
+          "draft-mtp",
+          "--spec-draft-model",
+          "{gguf}",
+          "--spec-draft-ngl",
+          "999"
+        ]
+      }
     }
   }
 }
