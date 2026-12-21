@@ -574,15 +574,19 @@ def get_generated_targets(
     """Calculate the expected content for all generated targets."""
     if manifests is None:
         manifests = load_manifests(root)
-    return {
+    targets = {
         root / "cmake/Checks.cmake": generate_checks_cmake(root, manifests),
         root / "tools/ci/check-format.py": generate_check_format(root, manifests),
         root / "tools/ci/check-docs.py": generate_check_docs(root, manifests),
         root / "docs/models/README.md": generate_models_readme(root, manifests),
-        root / "README.md": generate_readme_memory(root),
         root / "tests/functional/devlab.json": generate_devlab_registry(root, manifests),
         root / "tests/functional/impact.json": generate_impact_registry(root, manifests),
     }
+    # Strycast's README has no model table: fill its Memory column only where
+    # the README carries Gufo's generated block.
+    if "<!-- BEGIN GENERATED README MODELS -->" in (root / "README.md").read_text(encoding="utf-8"):
+        targets[root / "README.md"] = generate_readme_memory(root)
+    return targets
 
 
 def check_targets(root: Path) -> Tuple[bool, Dict[str, str]]:
