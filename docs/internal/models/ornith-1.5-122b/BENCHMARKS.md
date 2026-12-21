@@ -5,18 +5,12 @@ AMD Strix Halo `gfx1151`, 128 GB unified memory. Gufo versus llama.cpp
 ([files and revisions](README.md)). HTTP through `tools/bench/model-bench.py`,
 greedy, thinking off.
 
-The Gufo rows were measured on October 29, 2026 with Strycast `03ba946d` (on
-Gufo v0.26.0) built with the ROCm 10.1 toolchain Gufo pins. They replace
-October 28 rows from the contributed branch (`d8535ed0`, host ROCm 7.2.2),
-which lacked the K-quant GEMV decode change: prefill is now 1-16% faster and
-decode 4-23% faster. Loading takes 30 s instead of 19 s and the server holds
-about 4 GiB more, because Strycast loads the weights into device memory with
-Gufo's own implementation
-([gufo#708](https://github.com/gufo-org/gufo/pull/708)) rather than the
-branch's; Strycast before the rebase (`87e3dcd0`, ROCm 7.2.3) measures the
-same. The llama.cpp rows are the October 28 measurements, compiled with host
-ROCm 7.2.2 and the pinned recipe's `--amdgpu-unroll-threshold-local=600` HIP
-flag ([builds](artifacts/model-identities.json)).
+The Gufo rows were measured on December 21, 2026 with the rebase onto Gufo
+v0.44.0 (`5ba20182`), on the prompts of v0.44's model-bench, so the MTP rows
+are not comparable with the October 29 ones (Strycast `03ba946d`, on Gufo
+v0.26.0). The llama.cpp rows are the October 28 measurements, compiled with
+host ROCm 7.2.2 and the pinned recipe's `--amdgpu-unroll-threshold-local=600`
+HIP flag ([builds](artifacts/model-identities.json)).
 
 Gufo drafts 2 MTP tokens from the GGUF's own MTP layer. llama.cpp's
 `draft-mtp` loads the whole 72 GiB GGUF a second time as its draft model,
@@ -33,12 +27,12 @@ Approximately pp2048 / tg128; depth is the cached prefix in tokens. Depth
 <!-- bench:single-ar-q4km -->
 | Ornith 122B Q4_K_M AR<br>Depth (tokens) | Gufo pp (tok/s) | llama.cpp pp (tok/s) | Gain | Gufo tg (tok/s) | llama.cpp tg (tok/s) | Gain |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 1079.22 | 368.06 | +193.2% | 29.88 | 26.70 | +11.9% |
-| 4,096 | 962.28 | 344.41 | +179.4% | 29.11 | 25.92 | +12.3% |
-| 8,192 | 984.03 | 327.77 | +200.2% | 28.45 | 25.18 | +13.0% |
-| 16,384 | 876.23 | 298.75 | +193.3% | 27.17 | 23.75 | +14.4% |
-| 32,768 | 716.44 | 252.70 | +183.5% | 24.93 | 21.48 | +16.1% |
-| 65,536 | 516.15 | 193.55 | +166.7% | 21.28 | 18.00 | +18.2% |
+| 0 | 1149.65 | 368.06 | +212.4% | 29.92 | 26.70 | +12.1% |
+| 4,096 | 1054.74 | 344.41 | +206.2% | 29.16 | 25.92 | +12.5% |
+| 8,192 | 986.87 | 327.77 | +201.1% | 28.49 | 25.18 | +13.1% |
+| 16,384 | 872.53 | 298.75 | +192.1% | 27.20 | 23.75 | +14.5% |
+| 32,768 | 720.10 | 252.70 | +185.0% | 24.98 | 21.48 | +16.3% |
+| 65,536 | 529.01 | 193.55 | +173.3% | 21.28 | 18.00 | +18.2% |
 | 131,072 | TODO | TODO | TODO | TODO | TODO | TODO |
 | 258,048 | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
@@ -57,12 +51,12 @@ which does not fit.
 <!-- bench:single-drafter-mtp-q4km -->
 | Ornith 122B Q4_K_M MTP<br>Depth (tokens) | Gufo pp (tok/s) | Gufo tg mixed (tok/s) | llama.cpp AR tg mixed (tok/s) | Gain mixed | Gufo tg repetitive (tok/s) | llama.cpp AR tg repetitive (tok/s) | Gain repetitive |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 1141.65 | 36.39 | N/A | N/A | 33.35 | N/A | N/A |
-| 4,096 | 1020.14 | 31.45 | N/A | N/A | 35.04 | N/A | N/A |
-| 8,192 | 966.20 | 32.86 | N/A | N/A | 33.27 | N/A | N/A |
-| 16,384 | 861.85 | 29.98 | N/A | N/A | 26.87 | N/A | N/A |
-| 32,768 | 706.00 | 25.99 | N/A | N/A | 23.21 | N/A | N/A |
-| 65,536 | 521.29 | 22.41 | N/A | N/A | 20.54 | N/A | N/A |
+| 0 | 1142.49 | 32.34 | N/A | N/A | 32.54 | N/A | N/A |
+| 4,096 | 1029.50 | 31.29 | N/A | N/A | 28.56 | N/A | N/A |
+| 8,192 | 962.06 | 32.76 | N/A | N/A | 33.81 | N/A | N/A |
+| 16,384 | 857.69 | 27.38 | N/A | N/A | 32.78 | N/A | N/A |
+| 32,768 | 711.45 | 26.07 | N/A | N/A | 22.75 | N/A | N/A |
+| 65,536 | 520.82 | 20.72 | N/A | N/A | 19.92 | N/A | N/A |
 | 131,072 | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | 258,048 | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 <!-- /bench -->
@@ -74,7 +68,7 @@ which does not fit.
 <!-- bench:loading -->
 | Ornith 122B<br>Target | Gufo ready (s) | llama.cpp ready (s) | Gain |
 | --- | ---: | ---: | ---: |
-| Q4_K_M | 29.94 | 19.85 | -33.7% |
+| Q4_K_M | 31.75 | 19.85 | -37.5% |
 <!-- /bench -->
 
 ![Loading time](artifacts/charts/loading.svg)
@@ -86,8 +80,8 @@ Gufo holds 10 to 12 GiB more than llama.cpp at these context settings.
 <!-- bench:memory-q4km -->
 | Ornith 122B Q4_K_M AR<br>Workload | Gufo GiB | llama.cpp GiB | Gain |
 | --- | ---: | ---: | ---: |
-| pp2048 + tg128 | 81.39 | 71.15 | -12.6% |
-| 16K prefix, pp4096 + tg128 | 83.39 | 71.15 | -14.7% |
+| pp2048 + tg128 | 81.55 | 71.15 | -12.8% |
+| 16K prefix, pp4096 + tg128 | 83.67 | 71.15 | -15.0% |
 <!-- /bench -->
 
 ![Memory occupation](artifacts/charts/memory-q4km.svg)

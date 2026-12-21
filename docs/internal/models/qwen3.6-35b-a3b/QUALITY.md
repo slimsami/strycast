@@ -102,13 +102,19 @@ it does not measure long generations, tool calling or speculative decoding.
 
 ## Benchmark output consistency
 
-The October 29, 2026 [benchmarks](BENCHMARKS.md) hash every greedy
-completion. On UD-Q4_K_XL, Q4_K_M, UD-Q6_K_XL and UD-Q8_K_XL:
+The December 21, 2026 [benchmarks](BENCHMARKS.md) (the rebase onto Gufo
+v0.44.0, on v0.44's model-bench prompts) hash every greedy completion. On
+UD-Q4_K_XL, Q4_K_M, UD-Q6_K_XL and UD-Q8_K_XL:
 
-- DFlash2 and MTP match AR at all eight single-user depths, mixed and
-  repetitive (Q4_K_M has no MTP head, so DFlash2 only).
 - Every multi-user request (pp2048 / tg128, C1-C8) matches the same prompt
   decoded alone with AR: AR from C2, DFlash2 and MTP from C1.
+- Single-user DFlash2 and MTP match AR at 4,096 tokens of depth; from 8,192
+  on, 31 of the 449 checked completions differ. A speculative run caches one
+  token less of the prefix than AR and prefills the rest from there, and on
+  these prompts the two splits round apart. Strycast before the rebase
+  (`84f9cbf7`, on Gufo v0.42.0) gives byte-identical completions on the same
+  prompts, AR and speculative alike (UD-Q6_K_XL, 4,096-16,384), and on the
+  October 29 prompts every depth matched.
 
 Before `7b1e23a8`, the F32 gated-delta-net controls of batched rows were
 summed in a different order than single-token decode. UD-Q6_K_XL and
