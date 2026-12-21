@@ -19,7 +19,7 @@ gets smaller and path B covers more.
 ### Path B
 
 Install Gufo at the tag the release names (see Gufo's
-[install guide](../install.md)), then each extension at the listed version:
+[install guide](../install/README.md)), then each extension at the listed version:
 
 ```sh
 gufo extension install strycast_qwen35moe@0.4.0
