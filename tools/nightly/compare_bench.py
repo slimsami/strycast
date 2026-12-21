@@ -1,20 +1,31 @@
 #!/usr/bin/env python3
-"""Compare a night's model-bench artifacts with the committed ones.
+"""Compare a night's model-bench results with the committed ones.
 
 Usage: compare_bench.py [--set-aside FILE | --against-base] LABEL COMMITTED_DIR NEW_DIR [LABEL COMMITTED_DIR NEW_DIR ...]
+       compare_bench.py --files-of TABLE DIR
 
-Prints the nightly report's benchmark section and exits 1 on a regression past
-the tolerance or on a speculative output that differs from AR.
+Both directories hold per-table files that export_bench.py writes from a
+benchmarks.json (`<table>-gufo.json`, `<table>-gufo-<mode>.json` for
+multi-user tables). Prints the nightly report's benchmark section and exits 1
+on a regression past the tolerance or on a speculative output that differs
+from AR.
 
-With --set-aside, the artifacts of every single-user or multi-user table with a
+With --set-aside, the files of every single-user or multi-user table with a
 regression move to NEW_DIR/first and FILE lists the tables to measure again, one
-`INDEX CONFIG TABLE` line each (INDEX counts the LABEL groups from 0; CONFIG
-bench-arhash.json is the AR reference config run.sh writes). The next comparison
-keeps the best measurement of each value, from NEW_DIR, NEW_DIR/first and
-NEW_DIR/again (an extra single-user or multi-user MTP measurement).
+`INDEX CONFIG TABLE` line each (INDEX counts the LABEL groups from 0; CONFIG is
+bench.json, the model's config, and TABLE a `run --table` id). The next
+comparison keeps the best measurement of each value, from NEW_DIR,
+NEW_DIR/first and NEW_DIR/again (an extra single-user or multi-user MTP
+measurement).
 
-With --against-base, COMMITTED_DIR holds the base bundle's artifacts from the
+With --against-base, COMMITTED_DIR holds the base bundle's files from the
 same night instead of committed ones, and the section is titled accordingly.
+
+--files-of prints the files in DIR that a measurement of TABLE writes.
+
+The isolated one-user AR runs of a speculative multi-user table
+(`multi-mixed-q4-gufo-ar.json`) are the completions that table is checked
+against, not a speed row: they are not compared.
 """
 
 import json
@@ -39,7 +50,12 @@ def load(path):
 
 
 def speculative(name):
-    return 'dflash2' in name or 'mtp' in name
+    return 'drafter' in name or 'dflash2' in name or 'mtp' in name
+
+
+def ar_control(name):
+    """The one-user AR completions of a speculative multi-user table."""
+    return re.fullmatch(r'multi-(mixed|repetition)(-mtp)?-.*-gufo-ar\.json', name) is not None
 
 
 def row_metrics(name, rows):
@@ -57,29 +73,29 @@ def row_metrics(name, rows):
             yield key, 'ready s', row['ready_s'], False, None
 
 
-def multi_metrics(results):
-    for key, result in results.items():
-        value = result.get('aggregate', {}).get('output_tokens_per_second', {}).get('median')
+def multi_metrics(data):
+    # The decode rate benchmarks.json stores for each level (the mean of the
+    # summed per-user decode rates), the value Gufo publishes.
+    for key, value in data.get('_benchmarkValues', {}).items():
         if isinstance(value, (int, float)):
             yield f'{key} users', 'tok/s', value, True, SPECULATIVE_TOLERANCE
 
 
 def table_of(name):
-    """(config file, table id) of the model-bench run that wrote this artifact."""
-    single = re.fullmatch(r'single-(ar|dflash2|mtp)(?:-repetition)?-(\w+)-gufo\.json', name)
-    multi = re.fullmatch(r'multi-(ar|mixed|repetition)-(\w+)-gufo-(ar|dflash2|mtp)\.json', name)
+    """(config file, `run --table` id) of the model-bench run that wrote this file."""
+    single = re.fullmatch(r'single-(ar|drafter-mtp|drafter)(?:-repetition)?-(\w+)-gufo\.json', name)
+    multi = re.fullmatch(r'multi-(ar|mixed|repetition)(-mtp)?-(\w+)-gufo-(ar|dflash2|mtp)\.json', name)
     if single:
-        mode, variant = single.groups()
-    elif multi:
-        kind, variant, mode = multi.groups()
-        if kind != 'ar' and mode == 'ar':
-            # The C1 AR references of the mixed and repetition prompts come from the
-            # one-user AR variant of the DFlash2 table that run.sh writes.
-            return 'bench-arhash.json', f'multi-dflash2-{variant}'
-    else:
-        return None
-    return ('bench-mtp.json' if mode == 'mtp' else 'bench.json',
-            f'{name.split("-")[0]}-{mode}-{variant}')
+        kind, variant = single.groups()
+        return 'bench.json', f'single-{kind}-{variant}'
+    if multi:
+        kind, mtp, variant, _ = multi.groups()
+        if kind == 'ar':
+            return 'bench.json', f'multi-ar-{variant}'
+        # Mixed and repetition prompts, with their one-user AR controls, are the
+        # workloads of the drafter tables.
+        return 'bench.json', f'multi-drafter{mtp or ""}-{variant}'
+    return None
 
 
 def best(first, second):
@@ -98,9 +114,11 @@ def best(first, second):
 
 
 def metrics(name, data):
+    if ar_control(name):
+        return {}
     if 'rows' in data:
         return {(row, metric): rest for row, metric, *rest in row_metrics(name, data['rows'])}
-    return {(row, metric): rest for row, metric, *rest in multi_metrics(data.get('results', {}))}
+    return {(row, metric): rest for row, metric, *rest in multi_metrics(data)}
 
 
 def regressed(metric, old, new, higher, tolerance):
@@ -124,8 +142,7 @@ def exactness(new_dir):
         name = path.name
         if not speculative(name) or 'repetition' in name:
             continue
-        mode = 'dflash2' if 'dflash2' in name else 'mtp'
-        ar_path = new_dir / name.replace(f'single-{mode}-', 'single-ar-')
+        ar_path = new_dir / re.sub(r'^single-drafter(-mtp)?-', 'single-ar-', name)
         if not ar_path.exists():
             continue
         spec_rows, ar_rows = load(path)['rows'], load(ar_path)['rows']
@@ -147,7 +164,17 @@ def exactness(new_dir):
     return checked, problems
 
 
+def files_of(table, directory):
+    return sorted(path for path in directory.glob('*-gufo*.json') if (table_of(path.name) or (None, None))[1] == table)
+
+
 def main(args):
+    if args[:1] == ['--files-of']:
+        if len(args) != 3:
+            sys.exit(__doc__)
+        for path in files_of(args[1], Path(args[2])):
+            print(path)
+        return 0
     set_aside, against_base = None, False
     if args[:1] == ['--set-aside']:
         set_aside, args = Path(args[1]), args[2:]
@@ -157,7 +184,7 @@ def main(args):
         sys.exit(__doc__)
     failed, retry = False, []
     print('### Short-context benchmarks\n' if against_base else '### Benchmarks\n')
-    against = ('the base bundle, measured the same night' if against_base else 'the committed artifacts')
+    against = ('the base bundle, measured the same night' if against_base else 'the committed benchmarks.json')
     print(f'Against {against}. Tolerance: {AR_TOLERANCE:.0%} for single-user AR, '
           f'{SPECULATIVE_TOLERANCE:.0%} for speculative and multi-user tables, '
           f'{LOADING_TOLERANCE[0]:.0%} or {LOADING_TOLERANCE[1]:.0f} s for loading, '
@@ -227,20 +254,19 @@ def main(args):
         if not_run:
             print('Tables not measured: ' + ', '.join(f'`{name}`' for name in not_run) + '\n')
         if missing:
-            print('No committed artifact to compare: ' + ', '.join(f'`{name}`' for name in missing) + '\n')
+            print('Nothing committed to compare: ' + ', '.join(f'`{name}`' for name in missing) + '\n')
         failed |= bool(regressions or problems or not_run)
         # AR tables first: the speculative multi-user tables check against their C1 outputs.
         def ar_first(entry):
             config, table = entry
-            return config != 'bench-arhash.json' and table.split('-')[1] != 'ar', entry
+            return table.split('-')[1] != 'ar', entry
         for config, table in sorted(regressed_tables, key=ar_first):
             if not set_aside:
                 break
             retry.append(f'{index} {config} {table}')
             (new / 'first').mkdir(exist_ok=True)
-            for path in new.glob('*-gufo*.json'):
-                if table_of(path.name) == (config, table):
-                    shutil.move(path, new / 'first' / path.name)
+            for path in files_of(table, new):
+                shutil.move(path, new / 'first' / path.name)
     if set_aside:
         set_aside.write_text(''.join(line + '\n' for line in retry))
     return 1 if failed else 0

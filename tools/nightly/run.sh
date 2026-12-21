@@ -269,7 +269,7 @@ functional() {
 }
 
 # 3. Benchmarks: every Gufo table of the Strycast models, compared with the
-# committed artifacts.
+# committed benchmarks.json.
 benchmarks() {
   log "benchmarks"
   # The memory tables read hipMemGetInfo from the CLR the bundle runs on.
@@ -277,31 +277,18 @@ benchmarks() {
   local art=$out/bench
   local c35=$src/docs/internal/models/qwen3.6-35b-a3b/artifacts corn=$src/docs/internal/models/ornith-1.5-122b/artifacts
   mkdir -p "$art/35b" "$art/ornith"
-  # Speculative concurrency tables check their outputs against AR C1 hashes,
-  # recorded first with a one-user AR variant of the DFlash2 table.
-  python3 - "$c35/bench.json" "$out/bench-arhash.json" <<'PY'
-import json, sys
-config = json.load(open(sys.argv[1]))
-table = dict(config['tables']['multi-dflash2'], modes=['ar'], concurrency=[1],
-             cache_prompt=False, prefill_first=False)
-config['tables'] = {'multi-dflash2': table}
-json.dump(config, open(sys.argv[2], 'w'), indent=1)
-PY
+  # model-bench files each table's results into benchmarks.json under
+  # --artifacts-dir (raw evidence under --log-dir); export_bench.py writes them
+  # out as one file per table for compare_bench.py, after every run.
   # Only Q6, the variant production served and the GPU tests load, keeps the
   # 128K depth: it is about 40% of a single-user table's time. The other
   # variants stop at 64K; the comparison skips rows a night did not measure.
-  local f
-  for f in bench.json bench-mtp.json; do
-    python3 - "$c35/$f" "$out/short-$f" <<'PY'
-import json, sys
-config = json.load(open(sys.argv[1]))
-for table in config['tables'].values():
-    if 'depths' in table:
-        table['depths'] = [depth for depth in table['depths'] if depth <= 65536]
-json.dump(config, open(sys.argv[2], 'w'), indent=1)
-PY
-  done
-  cfg35() { if [ "$1" = q6 ]; then echo "$c35/$2"; else echo "$out/short-$2"; fi; }
+  # Ornith stops at 64K, its committed depth.
+  python3 "$src/tools/nightly/short_config.py" "$c35/bench.json" "$out/bench-35b.json" 131072 &&
+    python3 "$src/tools/nightly/short_config.py" "$c35/bench.json" "$out/bench-35b-short.json" 65536 &&
+    python3 "$src/tools/nightly/short_config.py" "$corn/bench.json" "$out/bench-ornith.json" 65536 ||
+    { fail "benchmark configuration"; return; }
+  cfg35() { if [ "$1" = q6 ]; then echo "$out/bench-35b.json"; else echo "$out/bench-35b-short.json"; fi; }
   local -A gguf=([q4]=$Q35_Q4 [q6]=$Q35_Q6 [q8]=$Q35_Q8 [q4km]=$Q35_Q4KM)
   local measuring_again=
   bench_failed() {
@@ -311,40 +298,60 @@ PY
     if [ -n "$measuring_again" ]; then log "$1: a row failed when measured again; its first value stands"
     else fail "$1"; fi
   }
-  mb35() {
+  # A speculative multi-user table also runs its isolated one-user AR control,
+  # whose completions its cohorts are checked against.
+  modes_of() {
+    case $1 in
+      multi-drafter-mtp-*) echo --mode ar --mode mtp ;;
+      multi-drafter-*) echo --mode ar --mode dflash2 ;;
+    esac
+  }
+  export_of() { # model config dir table
+    python3 "$src/tools/nightly/export_bench.py" "$1" "$2" "$3" --artifacts-dir "$3" \
+      --log-dir "$out/logs/bench" "$4" >> "$out/logs/bench.log" 2>&1 || fail "benchmark export $1 $4"
+  }
+  mb35() { # variant config table
+    # shellcheck disable=SC2046
     $py tools/bench/model-bench.py --model qwen3.6-35b-a3b --gufo "$head_gufo" --config "$2" \
       --artifacts-dir "$art/35b" --log-dir "$out/logs/bench" --gguf "$1=${gguf[$1]}" --draft "$Q35_DRAFT" \
-      run --target gufo --table "$3" "${@:4}" >> "$out/logs/bench.log" 2>&1 || bench_failed "benchmark $3"
+      run --target gufo --table "$3" $(modes_of "$3") >> "$out/logs/bench.log" 2>&1 || bench_failed "benchmark $3"
+    export_of qwen3.6-35b-a3b "$2" "$art/35b" "$3"
   }
-  mbo() {
-    $py tools/bench/model-bench.py --model ornith-1.5-122b --gufo "$head_gufo" --config "$1" \
+  mbo() { # table
+    $py tools/bench/model-bench.py --model ornith-1.5-122b --gufo "$head_gufo" --config "$out/bench-ornith.json" \
       --artifacts-dir "$art/ornith" --log-dir "$out/logs/bench" --gguf "q4km=$ORNITH_GGUF" \
-      run --target gufo --table "$2" "${@:3}" >> "$out/logs/bench.log" 2>&1 || bench_failed "benchmark Ornith $2"
+      run --target gufo --table "$1" >> "$out/logs/bench.log" 2>&1 || bench_failed "benchmark Ornith $1"
+    export_of ornith-1.5-122b "$out/bench-ornith.json" "$art/ornith" "$1"
   }
   cd "$src" || return
   for v in q4 q6 q8 q4km; do
     late "benchmarks from 35B $v" && return
     log "35B $v"
-    mb35 $v "$(cfg35 $v bench.json)" single-ar-$v
-    mb35 $v "$(cfg35 $v bench.json)" single-dflash2-$v
-    [ $v = q4km ] || mb35 $v "$(cfg35 $v bench-mtp.json)" single-mtp-$v
-    mb35 $v "$out/bench-arhash.json" multi-dflash2-$v
-    mb35 $v "$c35/bench.json" multi-ar-$v
-    mb35 $v "$c35/bench.json" multi-dflash2-$v
-    [ $v = q4km ] || mb35 $v "$c35/bench-mtp.json" multi-mtp-$v
-    mb35 $v "$c35/bench.json" memory-$v
+    mb35 $v "$(cfg35 $v)" single-ar-$v
+    mb35 $v "$(cfg35 $v)" single-drafter-$v
+    [ $v = q4km ] || mb35 $v "$(cfg35 $v)" single-drafter-mtp-$v
+    mb35 $v "$(cfg35 $v)" multi-ar-$v
+    mb35 $v "$(cfg35 $v)" multi-drafter-$v
+    [ $v = q4km ] || mb35 $v "$(cfg35 $v)" multi-drafter-mtp-$v
+    mb35 $v "$(cfg35 $v)" memory-$v
   done
   late "35B loading and Ornith benchmarks" && return
-  $py tools/bench/model-bench.py --model qwen3.6-35b-a3b --gufo "$head_gufo" --config "$c35/bench.json" \
+  $py tools/bench/model-bench.py --model qwen3.6-35b-a3b --gufo "$head_gufo" --config "$out/bench-35b.json" \
     --artifacts-dir "$art/35b" --log-dir "$out/logs/bench" --gguf "q4=$Q35_Q4" --gguf "q6=$Q35_Q6" \
     --gguf "q8=$Q35_Q8" --gguf "q4km=$Q35_Q4KM" --draft "$Q35_DRAFT" \
     run --target gufo --table loading >> "$out/logs/bench.log" 2>&1 || fail "benchmark loading"
+  export_of qwen3.6-35b-a3b "$out/bench-35b.json" "$art/35b" loading
   log "Ornith"
-  mbo "$corn/bench.json" single-ar-q4km
-  mbo "$corn/bench-mtp.json" single-mtp-q4km
-  mbo "$corn/bench.json" memory-q4km
-  mbo "$corn/bench.json" loading
-  local groups=("Qwen3.6 35B-A3B" "$c35" "$art/35b" "Ornith 1.5 122B" "$corn" "$art/ornith")
+  mbo single-ar-q4km
+  mbo single-drafter-mtp-q4km
+  mbo memory-q4km
+  mbo loading
+  # The committed results, in the same per-table files.
+  python3 "$src/tools/nightly/export_bench.py" qwen3.6-35b-a3b "$out/bench-35b.json" "$art/committed-35b" \
+    >> "$out/logs/bench.log" 2>&1 &&
+    python3 "$src/tools/nightly/export_bench.py" ornith-1.5-122b "$out/bench-ornith.json" "$art/committed-ornith" \
+      >> "$out/logs/bench.log" 2>&1 || { fail "benchmark export of the committed results"; return; }
+  local groups=("Qwen3.6 35B-A3B" "$art/committed-35b" "$art/35b" "Ornith 1.5 122B" "$art/committed-ornith" "$art/ornith")
   # A table that regressed is measured once more, and the better value counts:
   # concurrent tables move up to 10% between two runs of one binary. Single-user
   # rows are one sample each and some sit at one of two levels from run to run
@@ -360,30 +367,25 @@ PY
   python3 "$src/tools/nightly/compare_bench.py" --set-aside "$out/bench-retry.txt" "${groups[@]}" > /dev/null
   local index config table group pass passes
   measuring_again=1
+  # shellcheck disable=SC2034  # config: compare_bench.py names the model's bench.json
   while read -r index config table; do
     group=$art/35b
     [ "$index" = 0 ] || group=$art/ornith
     passes=1
-    [[ $table = single-* || $table = multi-mtp-* ]] && passes=2
+    [[ $table = single-* || $table = multi-drafter-mtp-* ]] && passes=2
     for ((pass = 1; pass <= passes; pass++)); do
       late "measuring $table again" && break 2
       log "measure $table again ($pass/$passes)"
-      if [ "$config" = bench-arhash.json ]; then
-        mb35 "${table##*-}" "$out/bench-arhash.json" "$table"
-      elif [ "$index" = 0 ]; then
-        mb35 "${table##*-}" "$(cfg35 "${table##*-}" "$config")" "$table"
+      if [ "$index" = 0 ]; then
+        mb35 "${table##*-}" "$(cfg35 "${table##*-}")" "$table"
       else
-        mbo "$corn/$config" "$table"
+        mbo "$table"
       fi
-      # Keep this pass's artifacts beside the first ones for compare_bench.py.
+      # Keep this pass's files beside the first ones for compare_bench.py.
       if [ "$pass" -lt "$passes" ]; then
         mkdir -p "$group/again"
-        if [[ $table = multi-mtp-* ]]; then
-          # Multi-user artifacts are named by workload and end with the mode.
-          mv -f "$group/multi-"*"-${table##*-}-gufo-mtp.json" "$group/again/" 2>/dev/null || true
-        else
-          mv -f "$group/${table%-*}"*"-${table##*-}-gufo.json" "$group/again/" 2>/dev/null || true
-        fi
+        python3 "$src/tools/nightly/compare_bench.py" --files-of "$table" "$group" |
+          while read -r file; do mv -f "$file" "$group/again/"; done
       fi
     done
   done < "$out/bench-retry.txt"
@@ -400,32 +402,37 @@ PY
 short_benchmarks() {
   local py="env GUFO_HIP_LIBRARY=$ROCM_PATH/lib/libamdhip64.so $TOOLCHAIN/run-rocm10.sh $BENCH_PYTHON"
   local art=$out/bench groups=()
-  short_model() { # label docs-id speculative-mode table-suffix model-bench-arguments...
-    local label=$1 model=$2 spec=$3 suffix=$4 config=$out/short-$2 entry arm bin file
-    shift 4
+  short_model() { # label docs-id drafter-table drafter-mode table-suffix model-bench-arguments...
+    local label=$1 model=$2 drafter=$3 mode=$4 suffix=$5 config=$out/short-$2.json table arm bin dir marker
+    shift 5
     python3 "$src/tools/nightly/short_config.py" "$src/docs/internal/models/$model/artifacts/bench.json" \
-      "$config" "$spec" || { fail "benchmark $label configuration"; return; }
+      "$config" 4096 4 || { fail "benchmark $label configuration"; return; }
     log "$label short-context benchmarks"
-    # Each table but the AR hash one is measured twice on each bundle, in turn,
-    # and the better value of each side counts (compare_bench.py reads the
-    # first pass from again/): single-user rows are one sample each, and
-    # Flash-Next MTP rows moved up to 25% between two runs.
-    local passes pass dir marker
-    for entry in arhash:multi-$spec short:single-ar short:single-$spec short:multi-$spec; do
-      file=$config.json passes=2
-      [ "${entry%%:*}" = arhash ] && file=$config-arhash.json passes=1
+    # Each table is measured twice on each bundle, in turn, and the better
+    # value of each side counts (compare_bench.py reads the first pass from
+    # again/): single-user rows are one sample each, and Flash-Next MTP rows
+    # moved up to 25% between two runs. The multi-user drafter table runs its
+    # one-user AR control first, whose completions its cohorts are checked
+    # against.
+    local passes=2 pass
+    for table in "single-ar$suffix" "single-$drafter$suffix" "multi-$drafter$suffix"; do
+      local modes=()
+      [[ $table = multi-* ]] && modes=(--mode ar --mode "$mode")
       for ((pass = 1; pass <= passes; pass++)); do
-        late "$label ${entry#*:} benchmark" && return
+        late "$label $table benchmark" && return
         for arm in base head; do
           bin=$head_gufo
           [ $arm = base ] && bin=$base_gufo
           dir=$art/$model-$arm marker=$art/$model-$arm.pass
           mkdir -p "$dir/again"
           touch "$marker"
-          $py tools/bench/model-bench.py --model "$model" --gufo "$bin" --config "$file" \
+          $py tools/bench/model-bench.py --model "$model" --gufo "$bin" --config "$config" \
             --artifacts-dir "$dir" --log-dir "$out/logs/bench-$arm" "$@" \
-            run --target gufo --table "${entry#*:}$suffix" >> "$out/logs/bench.log" 2>&1 ||
-            fail "benchmark $label ${entry#*:} ($arm)"
+            run --target gufo --table "$table" "${modes[@]}" >> "$out/logs/bench.log" 2>&1 ||
+            fail "benchmark $label $table ($arm)"
+          python3 "$src/tools/nightly/export_bench.py" "$model" "$config" "$dir" --artifacts-dir "$dir" \
+            --log-dir "$out/logs/bench-$arm" "$table" >> "$out/logs/bench.log" 2>&1 ||
+            fail "benchmark export $label $table ($arm)"
           if [ "$pass" -lt "$passes" ]; then
             find "$dir" -maxdepth 1 -name '*-gufo*.json' -newer "$marker" -exec mv -f {} "$dir/again/" \;
           fi
@@ -436,12 +443,12 @@ short_benchmarks() {
   }
   cd "$src" || return
   if [ -f "${QWEN27_GGUF:-}" ] && [ -f "${QWEN27_DFLASH:-}" ]; then
-    short_model "Qwen3.8 27B Q4" qwen3.8-27b dflash2 -q4 --gguf "q4=$QWEN27_GGUF" --draft "$QWEN27_DFLASH"
+    short_model "Qwen3.8 27B Q4" qwen3.8-27b drafter dflash2 -q4 --gguf "q4=$QWEN27_GGUF" --draft "$QWEN27_DFLASH"
   else
     fail "Qwen3.8 27B benchmarks: QWEN27_GGUF or QWEN27_DFLASH is missing"
   fi
   if [ -f "${FLASH_NEXT_GGUF:-}" ] && [ -f "${FLASH_NEXT_MTP:-}" ]; then
-    short_model "Flash-Next Q4" qwen3.8-flash-next mtp "" --gguf "$FLASH_NEXT_GGUF" --mtp "$FLASH_NEXT_MTP"
+    short_model "Flash-Next Q4" qwen3.8-flash-next drafter-mtp mtp "" --gguf "$FLASH_NEXT_GGUF" --mtp "$FLASH_NEXT_MTP"
   else
     fail "Flash-Next benchmarks: FLASH_NEXT_GGUF or FLASH_NEXT_MTP is missing"
   fi

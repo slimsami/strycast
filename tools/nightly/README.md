@@ -27,8 +27,11 @@ promotion to `main` is ready to merge in the morning. The host's launcher
    some startup phases are bimodal on either binary, so two repeats can both
    land slow by chance.
 3. **Benchmarks.** Every Gufo table of the Strycast models, measured with the
-   `staging` bundle and compared with the committed artifacts by
-   [`compare_bench.py`](compare_bench.py). A night fails when a value drops by
+   `staging` bundle and compared with each model's committed
+   `benchmarks.json` by [`compare_bench.py`](compare_bench.py), which reads
+   both through [`export_bench.py`](export_bench.py): model-bench's own
+   per-table view of a `benchmarks.json`, one file per table, workload and
+   mode. A night fails when a value drops by
    more than 3% (single-user AR), 8% (speculative and multi-user tables), 15%
    or 2 s (loading) or 0.5 GiB (memory), or when a speculative completion
    differs from AR. A single-user or multi-user table that regressed is
@@ -42,11 +45,16 @@ promotion to `main` is ready to merge in the morning. The host's launcher
    drafts before the others join the batch moves the batch to a slower level
    (35B Q8 at 4 users: 144.5, 141.5 or 130.6 tok/s on one binary). The 35B
    repetitive workload now gives each user its own prompt, which holds within
-   3%; the mixed workload still sends one prompt to all. An artifact a later
-   run does not write keeps an earlier measurement.
+   3%; the mixed workload still sends one prompt to all. A table a later
+   run does not write keeps an earlier measurement. A speculative multi-user
+   table first runs its one-user AR control (`--mode ar`), whose completions
+   its cohorts must match; the control is not a speed row and is not
+   compared. Multi-user rows compare the decode rate `benchmarks.json`
+   stores (the mean of the summed per-user decode rates).
 4. **Short-context benchmarks.** The other models Strycast serves, Qwen3.8
    27B Q4 with DFlash2 and Flash-Next Q4 with MTP, at depths up to 4096 and
-   up to 4 users only ([`short_config.py`](short_config.py)). Each table is
+   up to 4 users only ([`short_config.py`](short_config.py), which also caps
+   the 35B at 128K for Q6 and 64K otherwise, and Ornith at 64K). Each table is
    measured on the `main` bundle, then on `staging`, the same night. The
    night fails past the same tolerances, or when a speculative completion
    differs from AR. Long contexts stay with the 35B and Ornith.
