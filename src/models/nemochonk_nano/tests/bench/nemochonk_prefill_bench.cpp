@@ -165,7 +165,7 @@ DevFp4 MakeFp4(int n, int k, int ebase, std::uint64_t seed) {
     e = static_cast<std::uint8_t>(ebase + static_cast<int>(r.Next() % 4));
   HIPC(hipMemcpy(f.e, h.data(), blocks, hipMemcpyHostToDevice));
   // Down experts are paired (random bytes: any order is a valid layout).
-  f.m = {f.qs, f.e, n, k, k == kFf};
+  f.m = {f.qs, f.e, nullptr, n, k, k == kFf};
   return f;
 }
 
