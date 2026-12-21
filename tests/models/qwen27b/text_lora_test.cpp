@@ -159,10 +159,17 @@ void CheckRegistration(const Model& model, const std::filesystem::path& path,
                      state.ContextBytes(mem::StateBytes::kSize);
   Require(fixed == 64 * hip::kLowRankMaxRank * sizeof(float),
           "missing fixed rank vectors");
-  // 27B at 64 rows, excluding LoRA, executor sampling and verification.
+  // 27B at 64 rows, excluding LoRA, executor sampling and verification,
+  // measured with Gufo's 5 target-layer taps. Strycast backs more taps (the
+  // 35B DFlash2 draft reads 8), one FP32 hidden row each.
   constexpr std::size_t kArenaScratchBeforeLora = 213455104;
+  constexpr std::size_t kGufoTargetLayerTaps = 5;
+  const std::size_t extra_taps =
+      (hip::QwenGpuArena::kMaxTargetLayerTaps - kGufoTargetLayerTaps) *
+      config.hidden_size * sizeof(float);
   const auto arena = hip::QwenGpuArena::EstimateMemoryUsage(config, 64);
-  Require(arena.temporary_scratch_bytes == kArenaScratchBeforeLora + fixed,
+  Require(arena.temporary_scratch_bytes ==
+              kArenaScratchBeforeLora + extra_taps + fixed,
           "arena must charge split scratch exactly once");
   const auto capacity = *ordinary.per_request_state_bytes +
                         *ordinary.temporary_scratch_bytes - fixed;
