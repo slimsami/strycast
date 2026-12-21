@@ -15,8 +15,13 @@ core_ns = [l.strip() for l in ns_file.read_text().splitlines() if l.strip()]
 
 forward = {
     "core": ["class GgufReader;"],
+    "hip": ["struct DeviceLoraPlan;"],
     "speculative": ["struct SpeculativeOptions;"],
 }
+# Core types the copy forward-declares beside its own names, inside a
+# namespace it mirrors. Left in place, the declaration would name a new,
+# incomplete strycast:: type hiding Gufo's; the shim declares Gufo's instead.
+fwd_lines = re.compile(r"^struct DeviceLoraPlan;\n", re.M)
 # Forward-declaration-only blocks for those types; the shim declares them.
 fwd_block = re.compile(
     r"namespace gufo::(core|speculative) \{\n(?:class GgufReader;|struct SpeculativeOptions;)\n\}[^\n]*\n\n?")
@@ -37,7 +42,7 @@ for f in sorted(tree.rglob("*")):
     if not f.is_file() or f.suffix not in exts:
         continue
     text = f.read_text()
-    new = fwd_block.sub("", text)
+    new = fwd_lines.sub("", fwd_block.sub("", text))
     new = re.sub(r"\bnamespace gufo\b", "namespace strycast", new)
     new = re.sub(r"(?<![\w:])(::)?gufo::", lambda m: (m.group(1) or "") + "strycast::", new)
     new = rename_globals(new)
