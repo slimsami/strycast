@@ -37,7 +37,12 @@ jobs:
           for config in docs/internal/models/*/artifacts/bench*.json; do
             model=$(basename "$(dirname "$(dirname "$config")")")
             echo "::group::$model $(basename "$config")"
-            python3 tools/bench/model-bench.py --model "$model" --config "$config" \
+            # The default bench.json goes without --config: model-bench then
+            # renders companion and studio models (speech, image) with their
+            # own tables instead of the LLM ones.
+            args=()
+            [ "$(basename "$config")" = bench.json ] || args=(--config "$config")
+            python3 tools/bench/model-bench.py --model "$model" "${args[@]}" \
               render --check --no-charts || status=1
             echo "::endgroup::"
           done
