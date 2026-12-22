@@ -17,7 +17,9 @@ jobs:
   build-and-test:
     name: Run CPU and repository checks
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Strycast has no Cachix of its own, so its main and staging compile every
+    # check; give those runs more room.
+    timeout-minutes: ${{ github.repository == 'gufo-org/gufo' && 40 || 55 }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,10 +114,10 @@ jobs:
 
       # Stop below the job limit so the caches below still save what a cold
       # or slow run compiled; the rerun then starts warm. Cold runs take about
-      # 25 minutes and warm ones about 16.
+      # 25 minutes and warm ones about 16. Strycast's cold runs take over 30.
       - name: Run CPU and repository checks
         id: check
-        timeout-minutes: 32
+        timeout-minutes: ${{ github.repository == 'gufo-org/gufo' && 32 || 45 }}
         run: |
           nix flake check --print-build-logs --cores "$(nproc)" --max-jobs 2
 
@@ -123,7 +125,7 @@ jobs:
       - name: Measure compiler cache growth
         continue-on-error: true
         id: growth
-        if: always() && github.event_name == 'pull_request' && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome)
+        if: always() && (github.event_name == 'pull_request' || github.repository != 'gufo-org/gufo') && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome)
         run: |
           echo "ccache-$(python3 tools/ci/cache_growth.py check /tmp/gufo-ccache "$RUNNER_TEMP/cache-growth/ccache.json")" >> "$GITHUB_OUTPUT"
           # Rust objects are only ever added. Past 1 GiB, keep the restored
@@ -137,15 +139,18 @@ jobs:
       # Only pull requests save here. On main every check comes from Cachix
       # and compiles nothing, and a newer empty entry would supersede the one
       # warm-caches.yml saves; that workflow owns main's compiler caches.
+      # Strycast substitutes nothing from Cachix and runs no warm-caches.yml,
+      # so its pushes save too: main's next run, and pull requests on
+      # staging, then start warm.
       - name: Save compiler cache
-        if: always() && github.event_name == 'pull_request' && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome) && steps.growth.outputs.ccache-save != 'false'
+        if: always() && (github.event_name == 'pull_request' || github.repository != 'gufo-org/gufo') && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome) && steps.growth.outputs.ccache-save != 'false'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/gufo-ccache
           key: gufo-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}-${{ steps.ccache-key.outputs.epoch-week }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save Rust compiler cache
-        if: always() && github.event_name == 'pull_request' && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome) && steps.growth.outputs.rust-save != 'false'
+        if: always() && (github.event_name == 'pull_request' || github.repository != 'gufo-org/gufo') && contains(fromJSON('["success", "failure", "cancelled"]'), steps.check.outcome) && steps.growth.outputs.rust-save != 'false'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/gufo-rust-cache
