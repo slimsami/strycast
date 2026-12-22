@@ -17,6 +17,9 @@ endfunction()
 add_qwen_cpu_test(qwen_vision_cache_test
   src/models/qwen/tests/vision_cache_test.cpp
   "cpu;vision;qwen;correctness")
+add_qwen_cpu_test(qwen_probe_test
+  src/models/qwen/tests/probe_test.cpp
+  "cpu;models;qwen;probe")
 add_qwen_cpu_test(qwen_tokenizer_test
   src/models/qwen/tests/tokenization/tokenizer_test.cpp
   "cpu;tokenization;qwen")
