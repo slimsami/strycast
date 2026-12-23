@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "strycast_qwen35moe",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "api_version": ">= 0.3.122, < 0.3.123",
   "entry": "strycast_qwen35moe_register",
   "registration_target": "strycast_q35",
