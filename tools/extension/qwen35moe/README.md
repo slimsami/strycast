@@ -12,7 +12,12 @@ each Strycast release and tagged with the release's tag.
 registered release. Bump `version` in a Strycast release that changes the
 extension, and set `api_version` to the extension API revision of the Gufo tag
 Strycast is based on (0.3.122 for v0.44.0: the number of records under
-`include/gufo/ext/changes/0.3/`, baseline excluded).
+`include/gufo/ext/changes/0.3/`, baseline excluded). The code uses
+`<gufo/ext/experimental/...>` headers, which carry no API promise, so bound the
+range at the next revision: `>= 0.3.122, < 0.3.123`.
+
+`NOTICE` and `licenses/` here hold the third-party notices for the copied code;
+the recipe installs them beside `LICENSE`, and the manifest lists all of them.
 
 ```sh
 tools/extension/qwen35moe/generate.sh /tmp/qwen35moe-extension [ref]

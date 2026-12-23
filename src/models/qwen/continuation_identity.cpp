@@ -86,6 +86,14 @@ std::vector<std::uint8_t> QwenCompatibilityIdentity(
                : execution_policy.UsesQ8AttentionKv() ? "q8_0"
                                                       : "fp32")
            << '\n'
+           // Decode and verification over the FP16 and 8-bit caches run on
+           // Strycast's matrix-core kernel (power-of-two runs of 256 keys, at
+           // most 64 blocks per launch), not on gufo#1912's layout.
+           << (execution_policy.UsesFp16AttentionKv()
+                   ? "decode_attention=wmma-fp16-strycast-blocks64-v1\n"
+               : execution_policy.UsesQ8AttentionKv()
+                   ? "decode_attention=wmma-q8_0-strycast-blocks64-v1\n"
+                   : "")
            << "recurrent_storage="
            << (execution_policy.UsesBf16RecurrentState() ? "bf16" : "fp32")
            << '\n'

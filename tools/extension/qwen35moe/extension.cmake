@@ -209,5 +209,12 @@ gufo_extension_hip_sources(strycast_q35_hip
     q35/model/hip/attention.hip
 )
 
-install(FILES "${GUFO_EXTENSION_BUILD_ROOT}/LICENSE"
+install(FILES
+    "${GUFO_EXTENSION_BUILD_ROOT}/LICENSE"
+    "${GUFO_EXTENSION_BUILD_ROOT}/NOTICE"
   DESTINATION share/licenses/gufo/extensions/strycast_qwen35moe)
+install(FILES
+    "${GUFO_EXTENSION_BUILD_ROOT}/licenses/llama.cpp.txt"
+    "${GUFO_EXTENSION_BUILD_ROOT}/licenses/qwen.txt"
+    "${GUFO_EXTENSION_BUILD_ROOT}/licenses/strix-halo-llamacpp.txt"
+  DESTINATION share/licenses/gufo/extensions/strycast_qwen35moe/licenses)
