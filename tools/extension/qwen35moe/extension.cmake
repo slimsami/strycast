@@ -123,6 +123,9 @@ if(TARGET strycast_q35_kernels)
   target_include_directories(strycast_q35_kernels SYSTEM PUBLIC ${MMQ})
   target_include_directories(strycast_q35_kernels SYSTEM PUBLIC ${ROCWMMA_INCLUDE_DIR})
   target_compile_definitions(strycast_q35_kernels PUBLIC ENGINE_ENABLE_HIP=1)
+  # gemv.hip's MMVQ route (Ornith's quantized decode and small prompts) runs
+  # the vendored vector kernel above; without this it is compiled as an abort.
+  target_compile_definitions(strycast_q35_kernels PRIVATE GUFO_QWEN_HAVE_QFN_MMQ=1)
   target_link_libraries(strycast_q35_kernels PUBLIC strycast_q35_family)
 endif()
 
