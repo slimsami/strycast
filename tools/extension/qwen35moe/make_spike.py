@@ -101,6 +101,10 @@ for f, pairs in {
 shutil.copy(here / "extension.json", out / "extension.json")
 shutil.copy(here / "extension.cmake", out / "extension.cmake")
 shutil.copy(repo / "LICENSE", out / "LICENSE") if (repo / "LICENSE").exists() else None
+# The third-party notices for the copied code (llama.cpp's MMQ kernels, the Qwen
+# templates, the Strix Halo forks) travel with the module.
+shutil.copy(here / "NOTICE", out / "NOTICE")
+shutil.copytree(here / "licenses", out / "licenses")
 print("private includes left:")
 for path, n in sorted(missing.items(), key=lambda x: -x[1]):
     print(f"  {n:4d} {path}")

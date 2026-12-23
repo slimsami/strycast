@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "strycast_qwen35moe",
-  "version": "0.6.0",
-  "api_version": ">= 0.3.122",
+  "version": "0.6.1",
+  "api_version": ">= 0.3.122, < 0.3.123",
   "entry": "strycast_qwen35moe_register",
   "registration_target": "strycast_q35",
   "depends": [],
@@ -63,6 +63,10 @@
     "strycast_q35_hip": {"requires": ["hip"]}
   },
   "licenses": [
-    "LICENSE"
+    "LICENSE",
+    "NOTICE",
+    "licenses/llama.cpp.txt",
+    "licenses/qwen.txt",
+    "licenses/strix-halo-llamacpp.txt"
   ]
 }

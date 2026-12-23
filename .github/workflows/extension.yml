@@ -111,10 +111,10 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/extension && chmod 600 ~/.ssh/extension
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/extension -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git clone -q git@github.com:slimsami/strycast-qwen35moe-gufo-extension.git published
-          # README, NOTICE and licenses/ are maintained in that repository.
-          rm -rf published/q35
+          # README and docs/ are maintained in that repository.
+          rm -rf published/q35 published/licenses
           cp -r "$EXTENSION"/q35 "$EXTENSION"/extension.json "$EXTENSION"/extension.cmake \
-            "$EXTENSION"/LICENSE published/
+            "$EXTENSION"/LICENSE "$EXTENSION"/NOTICE "$EXTENSION"/licenses published/
           printf '%s\n' "$GUFO" > published/GUFO_REVISION
           cd published
           git add -A

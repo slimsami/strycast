@@ -19,6 +19,12 @@ std::vector<lora::TextSite> Sites(const QwenGpuModel& model,
       }))
     throw std::invalid_argument(path +
                                 ": Hadamard-folded Qwen base is unsupported");
+  // The routed-expert layers of Qwen3.6-35B-A3B and Ornith have no dense
+  // FFN to adapt, and their forward pass applies no adapter.
+  if (reader.FindTensor("blk.0.ffn_gate_exps.weight"))
+    throw std::invalid_argument(
+        path +
+        ": LoRA and steering adapters are not supported on MoE Qwen models");
   std::vector<lora::TextSite> sites;
   const std::uint64_t hidden = c.hidden_size;
   for (std::uint32_t i = 0; i < c.num_layers; ++i) {
