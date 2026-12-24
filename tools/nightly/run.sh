@@ -160,6 +160,7 @@ gpu_tests() {
          -DCMAKE_MODULE_LINKER_FLAGS="$flags" -DPython3_EXECUTABLE="$venv/bin/python" -DCMAKE_CXX_FLAGS="$incs" "${rust[@]}" \
        >> "$out/logs/configure.log" 2>&1 ||
      ! cmake --build "$tree" -j"$(nproc)" --target all qwen38_flash_next_model_tests \
+         qwen4_35b_a3b_text_lora_test qwen4_35b_a3b_split_prefill_test \
          > "$out/logs/build.log" 2>&1; then
     fail "GPU test build"
     { echo "### GPU tests"; echo; echo "The test tree did not build:"; echo
@@ -177,6 +178,9 @@ gpu_tests() {
     # Flash-Next's in-pass checkpoint test, built outside `all`, skips itself
     # unless the host names the model.
     export QWEN38_FLASH_NEXT_MODEL=${FLASH_NEXT_GGUF:-} QWEN38_FLASH_NEXT_MTP_MODEL=${FLASH_NEXT_MTP:-}
+    # The same for Qwen4 35B-A3B's LoRA and split-prefill tests; the first
+    # shard carries the built-in MTP head.
+    export QWEN4_35B_A3B_MODEL=${QWEN4_GGUF:-} QWEN4_35B_A3B_MTP_MODEL=${QWEN4_GGUF:-}
     ctest -E '^(minimax_h3_|ds4\.|qwen_mtp_reference_test$|kernel_resources_test$)' --timeout 1800 --output-junit "$out/ctest.xml" \
       > "$out/logs/ctest.log" 2>&1
   )
