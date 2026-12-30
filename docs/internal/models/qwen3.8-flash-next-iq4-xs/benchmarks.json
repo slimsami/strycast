@@ -5,8 +5,8 @@
     "name": "Qwen3.8 Flash-Next UD-IQ4_XS",
     "short": "Flash-Next IQ4_XS",
     "category": "llm",
-    "summary": "Qwen3.8 Flash-Next in Unsloth's UD-IQ4_XS quantization with the shared-Q8_0 MTP predictor, served by Strycast on a 96 GB Strix Halo machine, measured against llama.cpp; the DFlash2 drafter suites are not measured.",
-    "format": "Unsloth UD-IQ4_XS GGUF, shared-Q8_0 MTP predictor",
+    "summary": "Qwen3.8 Flash-Next in Unsloth's UD-IQ4_XS quantization on Strix Halo: historical 96 GB pinned-revision tables against llama.cpp, plus current-stack 128 GB Gufo-only tables for the four-shard HF main build with shared-Q8_0 MTP and experimental DFlash2.",
+    "format": "Unsloth UD-IQ4_XS GGUF, shared-Q8_0 MTP predictor and DFlash2 Q4_K_M drafter",
     "max_context": 262144,
     "drafter": "dflash2",
     "sources": [
@@ -21,7 +21,13 @@
         "label": "IQ4_XS"
       }
     },
-    "class": "large-moe"
+    "class": "large-moe",
+    "notes": [
+      "Tables are split by measurement snapshot. The November 9, 2026 tables are a historical 96 GB pinned three-shard snapshot (38bb39ee9782, Strycast 274e0ba0, llama.cpp 68d9053a/6fcaa16f). The December 30, 2026 tables are a current-stack 128 GB Halo Gufo-only snapshot (Gufo 298b838, Strycast 0.44.0-strycast.1) using the four-shard HF main Unsloth Dynamic 3.1 build with MTP and experimental DFlash2. Changed variables also include host memory, kernel, compiler and CPU/GPU reporting; do not read a difference as a causal 128 GB versus 96 GB effect.",
+      "The four-shard HF main UD-IQ4_XS build loaded and ran on Strycast 0.44.0 for these measurements even though the repository documentation describes the Dynamic 3.1 build as unsupported and rejected by probing; this evidence does not flip the documented support status.",
+      "DFlash2 is an experimental override in these measurements, not the canonical bench.json configuration (which sets MTP). Strycast's repetition workload did not collapse with MTP or DFlash2; an earlier 30x repeated-sentence collapse was not reproduced.",
+      "Current-stack method differences from the historical tables: 3 repetitions per single/multi point, cold loading eviction with unprivileged posix_fadvise(DONTNEED) on model, drafter and mmproj files, and AR memory-table runs with GUFO_HIP_LIBRARY=/opt/rocm/lib/libamdhip64.so; per-pass memory monitoring recorded worst HIP 93.683 GiB, system 101.33 GiB and swap 0."
+    ]
   },
   "hosts": {
     "3d580d978590391537282e83b2332a50d8709cfc10a61084145bd357ec4bf872": {
@@ -38,6 +44,25 @@
       "gpuPciId": "1002:1586",
       "kernelRelease": "7.0.0-38-generic",
       "memoryTotalBytes": 99804033024,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    },
+    "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 16.2.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 40,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.0.0-48-generic",
+      "memoryTotalBytes": 131203813376,
       "memoryType": "LPDDR5X (Unified)",
       "rocmVersion": "10.1.0",
       "schemaVersion": "1.0.0",
@@ -511,6 +536,494 @@
         "llama.cpp: llama-server-mtp version: 0.4.1 (build 11429, commit 6fcaa16f)",
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
         "synthetic text: 1.160 tokens/word, template overhead 12 tokens"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-single-ar": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "41113",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.161 tokens/word, template overhead 12 tokens",
+        "workload: prose; autoregressive (no drafter)",
+        "3 repetitions per depth; values are mean ± sample sd (n=3)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-single-mtp": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "56575",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.161 tokens/word, template overhead 12 tokens",
+        "workload: prose (mixed); shared-Q8_0 MTP",
+        "3 repetitions per depth; values are mean ± sample sd (n=3)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-single-mtp-repetition": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "59117",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens",
+        "workload: repetition; shared-Q8_0 MTP",
+        "3 repetitions per depth; values are mean ± sample sd (n=3)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-single-dflash2": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "50483",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dflash2",
+        "--dflash-model",
+        "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.161 tokens/word, template overhead 12 tokens",
+        "workload: prose (mixed); experimental DFlash2 Q4_K_M override",
+        "3 repetitions per depth; values are mean ± sample sd (n=3)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-single-dflash2-repetition": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "47533",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dflash2",
+        "--dflash-model",
+        "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+      ],
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.160 tokens/word, template overhead 12 tokens",
+        "workload: repetition; experimental DFlash2 Q4_K_M override",
+        "3 repetitions per depth; values are mean ± sample sd (n=3)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-multi-ar": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "54457",
+        "--sessions",
+        "8",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "4096",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
+      "notes": [
+        "fresh server per concurrency level",
+        "workload: prose; autoregressive (no drafter)",
+        "3 rounds per concurrency; aggregate decode sums individual request decode rates; batched-wN execution plan (batched-w8 at C8); greedy completions matched the AR reference (exactRate=1.0)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-multi-mtp-mixed": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "37815",
+        "--sessions",
+        "8",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "4096",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "fresh server per concurrency level",
+        "workload: prose (mixed); shared-Q8_0 MTP",
+        "3 rounds per concurrency; aggregate decode sums individual request decode rates; batched-wN execution plan (batched-w8 at C8); greedy completions matched the AR reference (exactRate=1.0)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-multi-mtp-repetition": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "48499",
+        "--sessions",
+        "8",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "4096",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "fresh server per concurrency level",
+        "workload: repetition; shared-Q8_0 MTP",
+        "3 rounds per concurrency; aggregate decode sums individual request decode rates; batched-wN execution plan (batched-w8 at C8); greedy completions matched the AR reference (exactRate=1.0)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-multi-dflash2-mixed": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "36829",
+        "--sessions",
+        "8",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "4096",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dflash2",
+        "--dflash-model",
+        "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+      ],
+      "notes": [
+        "fresh server per concurrency level",
+        "workload: prose (mixed); experimental DFlash2 Q4_K_M override",
+        "3 rounds per concurrency; aggregate decode sums individual request decode rates; batched-wN execution plan (batched-w8 at C8); greedy completions matched the AR reference (exactRate=1.0)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-multi-dflash2-repetition": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "43131",
+        "--sessions",
+        "8",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "4096",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dflash2",
+        "--dflash-model",
+        "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+      ],
+      "notes": [
+        "fresh server per concurrency level",
+        "workload: repetition; experimental DFlash2 Q4_K_M override",
+        "3 rounds per concurrency; aggregate decode sums individual request decode rates; batched-wN execution plan (batched-w8 at C8); greedy completions matched the AR reference (exactRate=1.0)",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-loading-mtp": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "55367",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+      ],
+      "notes": [
+        "cold target and shared-Q8_0 MTP files to HTTP readiness; page cache evicted with unprivileged posix_fadvise(DONTNEED) on the model, drafter and mmproj files",
+        "readiness = HTTP 200 on /ready",
+        "1 sample",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-loading-dflash2": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "39515",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dflash2",
+        "--dflash-model",
+        "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+      ],
+      "notes": [
+        "cold target and experimental DFlash2 Q4_K_M override files to HTTP readiness; page cache evicted with unprivileged posix_fadvise(DONTNEED) on the model, drafter and mmproj files",
+        "readiness = HTTP 200 on /ready",
+        "1 sample",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
+      ]
+    },
+    "gufo-2026-12-30-298b8384-memory": {
+      "engine": "gufo",
+      "version": "298b83849f86a2288483299cba1dea809f3c9710",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-30",
+      "host": "e5a1b5434effc0cefbde5e3777b990de49aec24b9c7f44e543afbd3d8a6b1063",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "54881",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
+      "notes": [
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar",
+        "server mode: ar; 1 sample per workload; GUFO_HIP_LIBRARY=/opt/rocm/lib/libamdhip64.so",
+        "table values: pp2048 + tg128 = 71.20 GiB, 16K prefix, pp4096 + tg128 = 76.94 GiB; per-pass monitor peaks (HIP / system used): 75.82 / 78.57 GiB and 76.94 / 84.12 GiB; swap 0",
+        "measured server: deployed Gufo 298b83849f86a2288483299cba1dea809f3c9710 (Strycast image 0.44.0-strycast.1); benchmark driver from local checkout 3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+        "target: four-shard Unsloth Dynamic 3.1 UD-IQ4_XS from HF main (not the pinned three-shard 38bb39ee9782 build; 87.24 GiB total)"
       ]
     }
   },
@@ -2544,6 +3057,1647 @@
           "metrics": {
             "peak_device_memory_bytes": {
               "value": 77051713290.24
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-128gb-ar",
+      "title": "Single user, autoregressive (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement: 128 GB Halo, Gufo 298b838 / Strycast 0.44.0-strycast.1, four-shard HF main UD-IQ4_XS, context 262144, 3 repetitions per depth.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar",
+        "context": 262144
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1650.79,
+              "sd": 118.55,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.68,
+              "sd": 0.04,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1520.66,
+              "sd": 6.83,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.63,
+              "sd": 0.01,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1498.48,
+              "sd": 13.22,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.61,
+              "sd": 0.01,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1501.38,
+              "sd": 15.56,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.6,
+              "sd": 0.02,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1496.48,
+              "sd": 21.43,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.61,
+              "sd": 0.04,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1484.22,
+              "sd": 11.65,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.53,
+              "sd": 0.03,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1418.13,
+              "sd": 8.45,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.38,
+              "sd": 0.02,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1414.85,
+              "sd": 12.93,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 32.1,
+              "sd": 0.01,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 196608
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1378.12,
+              "sd": 14.17,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 31.85,
+              "sd": 0.01,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-ar",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1357.31,
+              "sd": 9.0,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 31.63,
+              "sd": 0.01,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-128gb-mtp",
+      "title": "Single user, MTP (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement with the shared-Q8_0 MTP predictor; mixed and repetitive workloads, context 262144, 3 repetitions per depth.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "drafter",
+        "drafter": "mtp",
+        "context": 262144
+      },
+      "axes": [
+        "depth",
+        "workload"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "display": {
+        "columns": "workload"
+      },
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1639.89,
+              "sd": 67.55,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 47.35,
+              "sd": 1.62,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1720.05,
+              "sd": 87.8,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 148.25,
+              "sd": 3.01,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1533.26,
+              "sd": 2.0,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.52,
+              "sd": 3.15,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1533.86,
+              "sd": 3.0,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.28,
+              "sd": 5.75,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1506.22,
+              "sd": 6.32,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 45.93,
+              "sd": 3.11,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1510.15,
+              "sd": 7.96,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 137.85,
+              "sd": 5.62,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1489.29,
+              "sd": 2.75,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.52,
+              "sd": 3.27,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1497.15,
+              "sd": 4.74,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 132.39,
+              "sd": 5.53,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1483.12,
+              "sd": 6.47,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 52.56,
+              "sd": 1.6,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1490.42,
+              "sd": 9.82,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.18,
+              "sd": 2.52,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1441.13,
+              "sd": 11.12,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 51.19,
+              "sd": 5.07,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1445.49,
+              "sd": 8.57,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 130.86,
+              "sd": 3.87,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1387.01,
+              "sd": 11.73,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 48.46,
+              "sd": 0.8,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1396.21,
+              "sd": 31.01,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 130.86,
+              "sd": 4.65,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1378.53,
+              "sd": 4.02,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 51.79,
+              "sd": 0.22,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1385.95,
+              "sd": 12.07,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 129.05,
+              "sd": 4.17,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 196608,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1351.98,
+              "sd": 6.98,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.62,
+              "sd": 2.0,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 196608,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1349.67,
+              "sd": 7.78,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 132.48,
+              "sd": 0.69,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1322.59,
+              "sd": 1.81,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.16,
+              "sd": 3.13,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-mtp-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1330.92,
+              "sd": 5.19,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 128.01,
+              "sd": 0.89,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-128gb-dflash2",
+      "title": "Single user, DFlash2 (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement with the experimental DFlash2 Q4_K_M override; mixed and repetitive workloads, context 262144, 3 repetitions per depth.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "drafter",
+        "drafter": "dflash2",
+        "context": 262144
+      },
+      "axes": [
+        "depth",
+        "workload"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "display": {
+        "columns": "workload"
+      },
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1660.7,
+              "sd": 59.27,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 49.88,
+              "sd": 2.79,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1724.05,
+              "sd": 90.67,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 141.76,
+              "sd": 5.08,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1559.2,
+              "sd": 1.67,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 49.59,
+              "sd": 2.57,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1544.51,
+              "sd": 1.77,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.72,
+              "sd": 3.69,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1533.58,
+              "sd": 9.66,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.04,
+              "sd": 0.45,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 8192,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1519.79,
+              "sd": 7.46,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.13,
+              "sd": 2.77,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1523.49,
+              "sd": 10.67,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 51.48,
+              "sd": 2.15,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 12288,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1519.1,
+              "sd": 3.75,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.38,
+              "sd": 2.77,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1506.94,
+              "sd": 11.78,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 51.54,
+              "sd": 0.63,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1500.19,
+              "sd": 9.48,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 135.73,
+              "sd": 1.51,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1475.98,
+              "sd": 18.27,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.72,
+              "sd": 1.89,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 32768,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1460.92,
+              "sd": 13.18,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 136.99,
+              "sd": 8.05,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1409.54,
+              "sd": 10.08,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 50.16,
+              "sd": 3.41,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 65536,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1405.51,
+              "sd": 15.48,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 132.38,
+              "sd": 13.78,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1402.01,
+              "sd": 15.36,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 54.52,
+              "sd": 3.1,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 131072,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1386.19,
+              "sd": 11.94,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 129.16,
+              "sd": 0.43,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 196608,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1366.52,
+              "sd": 9.64,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 49.52,
+              "sd": 2.77,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 196608,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1354.16,
+              "sd": 9.27,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 129.78,
+              "sd": 6.86,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1334.78,
+              "sd": 15.95,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 49.56,
+              "sd": 1.38,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 258048,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-single-dflash2-repetition",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1315.05,
+              "sd": 15.57,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 127.03,
+              "sd": 4.08,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-128gb-ar",
+      "title": "Multiple users, autoregressive (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement: 128 GB Halo, Gufo 298b838 / Strycast 0.44.0-strycast.1, four-shard HF main UD-IQ4_XS, context 4096 per user, 3 rounds per concurrency.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 32.79,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 56.95,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 90.47,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 109.39,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 121.18,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-128gb-mtp",
+      "title": "Multiple users, MTP (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement with the shared-Q8_0 MTP predictor; mixed and repetitive workloads, context 4096 per user, 3 rounds per concurrency.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "drafter",
+        "drafter": "mtp"
+      },
+      "axes": [
+        "concurrency",
+        "workload"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "display": {
+        "columns": "workload"
+      },
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 49.44,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 149.52,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 79.06,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 153.99,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 108.65,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 178.65,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 125.12,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 182.37,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 135.09,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-mtp-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 186.18,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-128gb-dflash2",
+      "title": "Multiple users, DFlash2 (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack measurement with the experimental DFlash2 Q4_K_M override; mixed and repetitive workloads, context 4096 per user, 3 rounds per concurrency.",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "drafter",
+        "drafter": "dflash2"
+      },
+      "axes": [
+        "concurrency",
+        "workload"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "display": {
+        "columns": "workload"
+      },
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 52.73,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 146.66,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 79.51,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 154.33,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 110.02,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 177.56,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 122.04,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 179.97,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-mixed",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 135.48,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "repetitive"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-multi-dflash2-repetition",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 181.91,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "loading-128gb",
+      "title": "Loading time (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack cold loading to HTTP readiness with unprivileged posix_fadvise(DONTNEED) page-cache eviction; context 262144.",
+      "fixed": {
+        "context": 262144,
+        "concurrency": 1
+      },
+      "axes": [
+        "drafter"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "drafter": "mtp"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-loading-mtp",
+          "metrics": {
+            "load_ready_s": {
+              "value": 15.92,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "drafter": "dflash2"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-loading-dflash2",
+          "metrics": {
+            "load_ready_s": {
+              "value": 15.776,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-128gb",
+      "title": "Memory occupation (128 GB Halo, current stack)",
+      "description": "Gufo-only current-stack AR memory table at context 262144; values are the table's in-request peak device-global hipMemGetInfo used bytes (monitored per-pass peaks are documented in BENCHMARKS.md and QUALITY.md).",
+      "fixed": {
+        "context": 262144,
+        "mode": "ar",
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 76450417868.8,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "16K prefix, pp4096 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-30-298b8384-memory",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 82613695938.56,
+              "n": 1
             }
           }
         }

@@ -124,6 +124,32 @@ governor, EPP `balance_performance`). Its GPU reached 97-100 °C under
 sustained load with about 2.5% clock loss. Cold files for the loading row use
 `POSIX_FADV_DONTNEED` verified with `mincore`, without root.
 
+## Current-stack benchmark addendum (December 30, 2026)
+
+The 128 GB Halo Gufo-only tables in [Benchmarks](BENCHMARKS.md) use the
+deployed Gufo binary `298b838` from Strycast `0.44.0-strycast.1` and the
+four-shard HF main Unsloth Dynamic 3.1 `UD-IQ4_XS` build (87.24 GiB total),
+not the pinned three-shard target qualified above. The four-shard build loaded
+and ran for these measurements on `0.44.0`; the repository's support status
+and the quality evidence above remain for the pinned three-shard build and are
+not changed by this addendum. DFlash2 Q4_K_M is an experimental override in
+these tables, not the canonical `bench.json` configuration (which measures
+MTP), and Strycast's repetition workload did not collapse with MTP or DFlash2
+(an earlier 30× repeated-sentence collapse was not reproduced).
+
+Method differences from the historical table: single and multi-user points
+are averaged over 3 repetitions/rounds (mean ± sample sd for single user),
+loading evicts the target, drafter and mmproj files with unprivileged
+`posix_fadvise(DONTNEED)`, and AR memory-table runs set
+`GUFO_HIP_LIBRARY=/opt/rocm/lib/libamdhip64.so`. Per-pass memory monitoring
+sampled device-global HIP `hipMemGetInfo` used memory and host
+`MemTotal - MemAvailable` used memory every 0.05 s; the worst overall peaks
+were 93.683 GiB HIP and 101.33 GiB system with swap 0. Compare within the
+current-stack snapshot; changed host, engine, model build, drafters and method
+variables are enumerated in [Benchmarks](BENCHMARKS.md), so differences from
+the historical 96 GB tables are not a controlled causal 128 GB versus 96 GB
+measurement.
+
 The llama.cpp reference comes from Strycast's pinned recipes
 (`.#llama-cpp-reference` at `68d9053a`, `.#llama-cpp-mtp-reference` at
 `6fcaa16f`) with one change: `.devops/nix/llama-cpp-reference.nix` passes

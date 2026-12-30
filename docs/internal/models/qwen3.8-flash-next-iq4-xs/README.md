@@ -8,6 +8,16 @@ serving options) is as in the [Flash-Next guide](../qwen3.8-flash-next/README.md
 
 [Benchmarks](BENCHMARKS.md) · [Quality](QUALITY.md)
 
+## Current-stack measurements
+
+The published [benchmarks](BENCHMARKS.md) also include a December 30, 2026
+Gufo-only snapshot on a 128 GB Halo host with Strycast `0.44.0` (`298b838`),
+using the four-shard HF main Unsloth Dynamic 3.1 `UD-IQ4_XS` build and the
+experimental DFlash2 Q4_K_M drafter. That build loaded and ran on this stack
+for the measurements despite the support caveat below; the pinned three-shard
+file remains the documented supported artifact, and quality evidence was not
+re-run on the newer build.
+
 ## Files
 
 `unsloth/Qwen3.8-Flash-Next-GGUF`, revision

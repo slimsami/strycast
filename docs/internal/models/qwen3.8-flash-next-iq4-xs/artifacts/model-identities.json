@@ -4,12 +4,19 @@
     "Target UD-IQ4_XS shard 2 of 3": "577a38a2392b40ca2193cea502e1d92f60b8cd370675d308e0ec21885d9daaa7",
     "Target UD-IQ4_XS shard 3 of 3": "d4634e6d84f0ebb0940be15c90d3790bf6464e3dea3a1cddc567dc0e83ad8833",
     "MTP shared Q8_0": "5ff54097406a905cf3a724c709124ceb0e3e10235ee862298969e91c96fa96e6",
-    "Vision projector BF16": "2e788f8c511d8093c7b43cb87b2fd7e14228340318057f8fb20c86df2efe2355"
+    "Vision projector BF16": "2e788f8c511d8093c7b43cb87b2fd7e14228340318057f8fb20c86df2efe2355",
+    "HF main Dynamic 3.1 UD-IQ4_XS shard 1 of 4": "93ff23a08e5cd7501f24fa16f5b415d5807d0175e04edd3ed6a7a41b601a4eef",
+    "HF main Dynamic 3.1 UD-IQ4_XS shard 2 of 4": "13d5dc8b93d039e4cfade5a9af7037f10c97f7ec4e53f75bd2e9ae34aae54aeb",
+    "HF main Dynamic 3.1 UD-IQ4_XS shard 3 of 4": "f6b9b5934908a2043732269dd740155d0f921d0763a1dcdd3452246311651f87",
+    "HF main Dynamic 3.1 UD-IQ4_XS shard 4 of 4": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36",
+    "DFlash2 Q4_K_M": "2f174e593998c77df0eb7ca13961915a26f25f7944d784a1838e1856e857ff0d"
   },
   "sources": {
     "target": "unsloth/Qwen3.8-Flash-Next-GGUF, revision 38bb39ee97821de2c9009abb7e93950eec396e66, UD-IQ4_XS (three shards); replaced on main by a different Dynamic 3.1 build on 2026-11-04",
     "mtp": "unsloth/Qwen3.8-Flash-Next-GGUF, same revision, MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
-    "mmproj": "unsloth/Qwen3.8-Flash-Next-GGUF, same revision, mmproj-BF16.gguf"
+    "mmproj": "unsloth/Qwen3.8-Flash-Next-GGUF, same revision, mmproj-BF16.gguf",
+    "target-current-stack": "unsloth/Qwen3.8-Flash-Next-GGUF main (four-shard Dynamic 3.1 UD-IQ4_XS, 93,672,359,738 bytes / 87.24 GiB total; loaded and run on Strycast 0.44.0 for the 2026-12-30 measurements without changing documented support status)",
+    "dflash2": "incoai/Qwen3.8-Flash-Next-DFlash2-GGUF main, DFlash2 Q4_K_M (experimental override, not the canonical bench.json drafter)"
   },
   "benchmarks-2026-11-09": {
     "machine": "GMKtec Evo-X2, Ryzen AI Max+ 395, 96 GB (about 92 GiB usable), Ubuntu 24.04, powersave governor",
@@ -31,5 +38,24 @@
       "measured": "2026-11-02"
     },
     "measurement": "One measured sample per point. Reference cells were driven from Strycast a53ec202 with the same model-bench driver and bench.json; per-artifact source revisions and commands are authoritative."
+  },
+  "benchmarks-2026-12-30": {
+    "machine": "128 GB Halo (Strix Halo, memoryTotalBytes 131203813376, kernel 7.0.0-48-generic, GCC 16.2.0, ROCm 10.1.0)",
+    "model": "four-shard Hugging Face main Unsloth Dynamic 3.1 UD-IQ4_XS (93,672,359,738 bytes / 87.24 GiB total), not the pinned three-shard revision 38bb39ee9782",
+    "gufo": {
+      "revision": "298b83849f86a2288483299cba1dea809f3c9710",
+      "distribution": "ghcr.io/slimsami/strycast:0.44.0-strycast.1",
+      "build": "nix-release",
+      "binarySha256": "689c5ddf0e0f5a51ff8c6131b692ee26f8a0887fce1d5ab025a93d48f329324b"
+    },
+    "driver": {
+      "revision": "3e6af38977e7e28a28cf26f866035dfc06a6e7f9",
+      "note": "Strycast benchmark driver checkout; measured server was the deployed 298b838 Gufo binary above"
+    },
+    "drafters": {
+      "mtp": "shared Q8_0 MTP predictor (same SHA-256 as the historical snapshot)",
+      "dflash2": "incoai/Qwen3.8-Flash-Next-DFlash2-GGUF main Q4_K_M, experimental override"
+    },
+    "measurement": "Gufo-only current-stack snapshot. Three repetitions per single/multi point (single values are mean ± sample sd; multi values are 3-round means), greedy completions matched the AR reference. Context capacity 262144 for single/loading/memory and 4096 per user for multi. Loading evicted model/drafter/mmproj pages with unprivileged posix_fadvise(DONTNEED). AR memory-table runs used GUFO_HIP_LIBRARY=/opt/rocm/lib/libamdhip64.so; per-pass monitoring peaks were 93.683 GiB HIP / 101.33 GiB system used with swap 0. Canonical bench.json remains MTP; DFlash2 is not canonical."
   }
 }
